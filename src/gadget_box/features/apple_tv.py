@@ -18,7 +18,7 @@ class AppleTVDims(float, Enum):
     """Depth of an Apple TV"""
     HEIGHT = 31.0
     """Height of an Apple TV"""
-    RADIUS = 18.0
+    RADIUS = 16.0
     """Approximate radius of the Apple TV corner"""
 
 
@@ -29,6 +29,5 @@ class AppleTVHolder(GeneralCornerHolder):
 
     def __init__(self):
         figure = SvgFigure(AssetPath(self.ASSET))
-        super().__init__(
-            shape=figure, opening=Vec2(-AppleTVDims.RADIUS, -AppleTVDims.RADIUS)
-        )
+        opening_adjust = Vec2(-AppleTVDims.RADIUS, -AppleTVDims.RADIUS)
+        super().__init__(shape=figure, opening=opening_adjust)

@@ -13,11 +13,10 @@ from gadget_box.core import (
     CutoutFigure,
     Dir2,
     ExtrudedBlock,
-    FeatureList,
+    FeaturePlate,
     GridLayout,
     HexFill,
     HolePattern,
-    Layout,
     Mm,
     PlateBlock,
     Rc,
@@ -55,10 +54,6 @@ class ShelfStyle:
         """Thickness of the face of the rack shelf."""
         rounding: Mm = 3.0
         """Rounding of the face of the rack shelf."""
-        feature_inset: Vec2 = Vec2(3.0, 0.0)
-        """The amount of inset for features."""
-        layout: Layout = RowLayout()
-        """The layout of the faceplate"""
 
     @dataclass(frozen=True)
     class Base:
@@ -70,8 +65,6 @@ class ShelfStyle:
         """Whether the rack shelf has a ten inch depth."""
         back_inset: float = 20
         """The back of the shelf has a small inset."""
-        layout: Layout = GridLayout()
-        """The layout of the base plate"""
 
     @dataclass(frozen=True)
     class Wall:
@@ -102,16 +95,16 @@ ShelfStyle.CLOSE_FACE = ShelfStyle(face=ShelfStyle.Face(is_open=False))
 def render_rack_shelf(
     rack_units: float = 1.0,
     style: ShelfStyle = ShelfStyle.OPEN_FACE,
-    base_features: FeatureList | None = None,
-    face_features: FeatureList | None = None,
+    base_features: FeaturePlate | None = None,
+    face_features: FeaturePlate | None = None,
 ) -> Rendering:
     """Render a rack shelf
 
     Args:
         rack_units (float): The number of rack units the shelf spans.
         style (ShelfStyle): The style of the rack shelf.
-        features (FeatureList): The features to add to the rack shelf.
-        layout (Layout): The layout of the rack shelf. Default is GridLayout.
+        base_features (FeaturePlate | None): The features to add to the base plate.
+        face_features (FeaturePlate | None): The features to add to the face plate.
 
     Returns:
         Rendering of a rack shelf.
@@ -169,7 +162,9 @@ def render_rack_shelf(
             wall_sub.place_block(wall)
 
     # add face
-    def build_faceplate(base_asm: Assembler, face_features: FeatureList | None) -> None:
+    def build_faceplate(
+        base_asm: Assembler, face_features: FeaturePlate | None
+    ) -> None:
         """Add the faceplate to the exterior-bottom assembler"""
         size = Vec3(RackDims.WIDTH_10INCH, exterior_dz, style.face.thickness)
 
@@ -191,18 +186,15 @@ def render_rack_shelf(
         feature_sub = face_sub.stack_block(face)
         if face_features is not None:
             # work in base coordinates
-            area = Rc(
-                open_dx - 2 * style.face.feature_inset.x,
-                size.y - 2 * style.base.thickness - 2 * style.face.feature_inset.y,
-            )
-            style.face.layout.render_features(face_features, feature_sub, area=area)
+            area = Rc(open_dx, size.y - 2 * style.base.thickness)
+            face_features.render_features(feature_sub, RowLayout(), area=area)
 
     # shelf
     bottom_asm = Assembler.make(exterior_bx.side_bx(AxDir3.BOTTOM))
     plate = PlateBlock(plate_size.x, plate_size.y, plate_size.z)
     plate_asm = bottom_asm.stack_block(plate)
     if base_features is not None:
-        style.base.layout.render_features(base_features, plate_asm)
+        base_features.render_features(plate_asm, GridLayout())
 
     build_walls(plate_asm)
     build_faceplate(bottom_asm, face_features)

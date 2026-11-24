@@ -8,11 +8,8 @@ See Also:
 """
 
 from abc import ABC, abstractmethod
-from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import NamedTuple, TypeAlias
-
-from gadget_box.core.geometry import AxDir3
+from typing import Sequence, TypeAlias
 
 from .assembler import Assembler
 from .geometry import Mm, Vec2
@@ -63,26 +60,14 @@ FeatureList: TypeAlias = Sequence[Sequence[Feature]]
 """A row-column sequence of features."""
 
 
-class Plate(NamedTuple):
-    """Specify a feature set for a side of a box.
-
-    Args:
-        features (FeatureList): The features to place on the plate.
-        plate_outset (Vec2): The outset from the standard plate size. Optional.
-    """
-
-    features: FeatureList
-    plate_outset: Vec2 | None = None
-
-
-PlateDict: TypeAlias = dict[AxDir3, Plate]
-"""A dictionary of sides and plates."""
-
-
 @dataclass(frozen=True)
 class Rib:
     """
-    Represents a rib (width and depth) on a part or shape
+    Represents a rib (width and depth) on a feature.
+
+    Args:
+        width: A measure of the rib's width.
+        depth: A measure of the rib's depth.
     """
 
     width: Mm

@@ -49,7 +49,7 @@ class HexFill(HolePattern):
     def locations(self, size: Vec2) -> Sequence[bd.Location]:
         inset = Vec2(self.inset, self.inset)
         cx, cy = (
-            math.floor((size - 2 * inset).x / (2 * self.spacing)),
+            math.floor((size - inset).x / (2 * self.spacing)),
             math.floor(((size - 2 * inset).y - self.spacing) / (2 * self.spacing)),
         )
         return (
@@ -80,7 +80,7 @@ class CircleFill(HolePattern):
     def locations(self, size: Vec2) -> Sequence[bd.Location]:
         inset = Vec2(self.inset, self.inset)
         cx, cy = (
-            math.floor((size - 2 * inset).x / (2 * self.spacing)),
+            math.floor((size - inset).x / (2 * self.spacing)),
             math.floor(((size - 2 * inset).y - self.spacing) / (2 * self.spacing)),
         )
         return (

@@ -7,18 +7,19 @@ See Also:
 """
 
 from abc import ABC, abstractmethod
+from collections import UserDict
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import override
 
 from .assembler import Assembler
 from .feature import Feature, FeatureList
-from .geometry import Dir2, Mm, Rc, Vec2
+from .geometry import AxDir3, Dir2, Mm, Rc, Vec2
 from .print_dims import E
 from .row_column_collection import RowColumnCollection
 
 
-class Layout(ABC):
+class FeatureLayout(ABC):
     """Base layout classes"""
 
     @dataclass(frozen=True)
@@ -65,12 +66,14 @@ class Layout(ABC):
             section.feature.render(section_asm)
 
     @staticmethod
-    def form_section(feature: Feature, bounds: Rc, place: Dir2) -> Layout.Section:
+    def form_section(
+        feature: Feature, bounds: Rc, place: Dir2
+    ) -> FeatureLayout.Section:
         """Helper function to place a feature in a bounds."""
         min_size = Rc(feature.desired_size().min_size)
         origin = bounds.place_center(min_size, place)
         relative_bounds = bounds.move_to(bounds.center - origin)
-        return Layout.Section(relative_bounds, origin, feature)
+        return FeatureLayout.Section(relative_bounds, origin, feature)
 
     @staticmethod
     def enumerate_rows_columns(
@@ -94,7 +97,7 @@ class Layout(ABC):
         Yields:
             tuple[Feature, Rc]: the feature and bounds for a section
         """
-        pos = top_left + Vec2(spacing, -spacing)
+        pos = top_left
         # iterate by row
         for row_idx, row_height in enumerate(vert_layout):
             row = coll.get_row(row_idx)
@@ -106,11 +109,61 @@ class Layout(ABC):
                 if feature is not None:
                     yield feature, Rc.from_corners(pos, bottom_right)
                 pos = Vec2(bottom_right.x + spacing, pos.y)
-            pos = Vec2(top_left.x + spacing, pos.y - row_height - spacing)
+            pos = Vec2(top_left.x, pos.y - row_height - spacing)
 
 
 @dataclass(frozen=True)
-class RowLayout(Layout):
+class FeaturePlate:
+    """Specify a feature set for a side of a box.
+
+    Args:
+        features (FeatureList): The features to place on the plate.
+        plate_outset (Vec2): The outset from the standard plate size. Optional.
+        layout (FeatureLayout): The layout to use on the plate.
+            Defaults to the natural one of the model.
+    """
+
+    features: FeatureList
+    outset: Vec2 | None = None
+    layout: FeatureLayout | None = None
+
+    def render_features(
+        self, asm: Assembler, default_layout: FeatureLayout, area: Rc | None = None
+    ) -> None:
+        """Render the features with the plates features."""
+        outset_area = (area if area is not None else asm.plate_rc).resize(
+            self.outset if self.outset is not None else Vec2(0, 0)
+        )
+        layout = self.layout if self.layout is not None else default_layout
+        layout.render_features(self.features, asm, outset_area)
+
+
+class PlateDict(UserDict[AxDir3, FeaturePlate]):
+    """A dictionary of sides and plates."""
+
+    def render_features(
+        self,
+        side: AxDir3,
+        asm: Assembler,
+        default_layout: FeatureLayout,
+        area: Rc | None = None,
+    ) -> None:
+        """Render is a side plate.
+
+        Args:
+            side: The side to render.
+            asm: The assembler to use.
+            default_layout: The default layout to use if no layout is specified.
+            area: The area to render or use the size
+
+        """
+        plate = self[side]
+        if plate is not None:
+            plate.render_features(asm, default_layout, area)
+
+
+@dataclass(frozen=True)
+class RowLayout(FeatureLayout):
     """
     Layout each row independently according to the feature's desired size.
     If desired size does not fill the area's width, then allocate space
@@ -138,11 +191,12 @@ class RowLayout(Layout):
         """Calculate the vertical heights of rows in the top-to-bottom direction"""
         s = self.spacing
         rc = coll.row_count
+        sc = rc - 1 if rc >= 1 else 0
         plate_height = area.size.y
         # Calculate the excess space to distribute and how many rows can expand
         total_height = sum(m.min_y)
         expand_count = sum(1 for more in m.more_y if more)
-        excess = plate_height - total_height - s * (rc + 1)
+        excess = plate_height - total_height - s * sc
         if excess < 0:
             raise ValueError(
                 f"Minimum total height {total_height} is larger than "
@@ -155,7 +209,7 @@ class RowLayout(Layout):
                 raise ValueError(
                     "row_heights must have the same length as the number of rows"
                 )
-            specified_height = sum(self.row_heights) + (rc + 1) * s
+            specified_height = sum(self.row_heights) + sc * s
             if plate_height - E > specified_height > plate_height + E:
                 raise ValueError(
                     f"Sum of specified row_heights {specified_height} does not "
@@ -165,7 +219,7 @@ class RowLayout(Layout):
 
         if self.equal_heights:
             # distribute plate height evenly between rows
-            return [(plate_height - s * (rc + 1)) / rc] * rc
+            return [(plate_height - sc * s) / rc] * rc
 
         if expand_count == 0:
             # distribute excess space evenly between all rows
@@ -182,7 +236,9 @@ class RowLayout(Layout):
         return [expanded_height(i) for i in range(rc)]
 
     @override
-    def layout_features(self, features: FeatureList, area: Rc) -> list[Layout.Section]:
+    def layout_features(
+        self, features: FeatureList, area: Rc
+    ) -> list[FeatureLayout.Section]:
         coll = RowColumnCollection[Feature](features)
         m = MeasuredRowsColumns.measure_parts(coll)
         s = self.spacing
@@ -192,14 +248,23 @@ class RowLayout(Layout):
             the left-to-right direction"""
             plate_width = area.size.x
             cc = len(row_features)
+            sc = cc - 1 if cc >= 1 else 0
             total_width = sum(p.desired_size().min_size.x for p in row_features)
             expand_count = sum(1 for p in row_features if p.desired_size().more_x)
-            excess = plate_width - total_width - s * (cc + 1)
+            excess = plate_width - total_width - s * sc
             if excess < 0:
-                raise ValueError(f"Part width {total_width} is too large)")
+                raise ValueError(
+                    f"Total feature width {total_width} is larger than plate."
+                )
 
             if self.equal_widths:
-                return [(plate_width - s * (cc + 1)) / cc] * cc
+                equal_width = (plate_width - s * sc) / cc
+                max_size = max(p.desired_size().min_size.x for p in row_features)
+                if max_size > equal_width:
+                    raise ValueError(
+                        f"Equal width {equal_width} is less than largest feature."
+                    )
+                return [equal_width] * cc
 
             if expand_count == 0:
                 # distribute excess space evenly between all columns
@@ -220,13 +285,13 @@ class RowLayout(Layout):
 
         # Iterate over rows and columns to Rc for each part.
         # Increment top and left with spacing to position each sub_plate correctly.
-        result: list[Layout.Section] = []
+        result: list[FeatureLayout.Section] = []
         top_left = Vec2(area.left, area.top)
         vert_layout = self._layout_vert(coll, m, area)
-        for feature, bounds in Layout.enumerate_rows_columns(
+        for feature, bounds in FeatureLayout.enumerate_rows_columns(
             coll, vert_layout, layout_one, top_left, s
         ):
-            section = Layout.form_section(feature, bounds, self.place)
+            section = FeatureLayout.form_section(feature, bounds, self.place)
             result.append(section)
 
         return result
@@ -244,7 +309,9 @@ class GridLayout(RowLayout):
     """ Column widths """
 
     @override
-    def layout_features(self, features: FeatureList, area: Rc) -> list[Layout.Section]:
+    def layout_features(
+        self, features: FeatureList, area: Rc
+    ) -> list[FeatureLayout.Section]:
         coll = RowColumnCollection(features)
         m = MeasuredRowsColumns.measure_parts(coll)
         s = self.spacing
@@ -253,12 +320,13 @@ class GridLayout(RowLayout):
             """Calculate the horizontal widths of cells of columns in the
             left-to-right direction"""
             cc = coll.col_count
+            sc = cc - 1 if cc >= 1 else 0
             plate_width: Mm = area.size.x
 
             # Calculate the excess space to distribute and how many columns can expand
             total_width: Mm = sum(m.min_x)
             expand_count = sum(1 for more in m.more_x if more)
-            excess: Mm = plate_width - total_width - s * (cc + 1)
+            excess: Mm = plate_width - total_width - s * sc
             if excess < 0:
                 raise ValueError(
                     f"Part total width {total_width} is larger than available space"
@@ -268,7 +336,7 @@ class GridLayout(RowLayout):
                 # use caller-defined column widths, check the supplied widths
                 if len(self.col_widths) != cc:
                     raise ValueError("col_widths does not match number of columns")
-                specified_width = sum(self.col_widths) + (cc + 1) * s
+                specified_width = sum(self.col_widths) + sc * s
                 if plate_width - E > specified_width > plate_width + E:
                     raise ValueError(
                         f"Specified {specified_width} != plate width {plate_width}"
@@ -277,7 +345,7 @@ class GridLayout(RowLayout):
 
             if self.equal_widths:
                 # distribute plate widths evenly between columns
-                return [(plate_width - s * (cc + 1)) / cc] * cc
+                return [(plate_width - s * sc) / cc] * cc
 
             if expand_count == 0:
                 # distribute excess space evenly between all columns
@@ -293,14 +361,14 @@ class GridLayout(RowLayout):
 
             return [expanded_width(i) for i in range(cc)]
 
-        result: list[Layout.Section] = []
+        result: list[FeatureLayout.Section] = []
         top_left = Vec2(area.left, area.top)
         vert_layout = self._layout_vert(coll, m, area)
         horz_layout = layout_horz()
-        for feature, bounds in Layout.enumerate_rows_columns(
+        for feature, bounds in FeatureLayout.enumerate_rows_columns(
             coll, vert_layout, lambda row: horz_layout, top_left, s
         ):
-            section = Layout.form_section(feature, bounds, self.place)
+            section = FeatureLayout.form_section(feature, bounds, self.place)
             result.append(section)
         return result
 

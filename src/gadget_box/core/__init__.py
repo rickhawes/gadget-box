@@ -28,8 +28,6 @@ from gadget_box.core.corners import (
 from gadget_box.core.feature import (
     Feature,
     FeatureList,
-    Plate,
-    PlateDict,
     Rib,
 )
 from gadget_box.core.figures import (
@@ -72,9 +70,11 @@ from gadget_box.core.hole_patterns import (
     fill_holes,
 )
 from gadget_box.core.layouts import (
+    FeatureLayout,
+    FeaturePlate,
     GridLayout,
-    Layout,
     MeasuredRowsColumns,
+    PlateDict,
     RowLayout,
 )
 from gadget_box.core.piece import (
@@ -130,7 +130,9 @@ __all__ = [
     "E",
     "ExtrudedBlock",
     "Feature",
+    "FeatureLayout",
     "FeatureList",
+    "FeaturePlate",
     "Figure",
     "FilePath",
     "GridLayout",
@@ -139,14 +141,12 @@ __all__ = [
     "HolePatternBlock",
     "ImportBlock",
     "InsetCorners",
-    "Layout",
     "MIN_SPAN_WIDTH",
     "MeasuredRowsColumns",
     "Mm",
     "Op2",
     "OutsetFigure",
     "Piece",
-    "Plate",
     "PlateBlock",
     "PlateDict",
     "PolyLineFigure",

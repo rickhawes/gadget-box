@@ -61,24 +61,6 @@ def test_from_edges() -> None:
     assert rc1 == rc2
 
 
-def test_apply_padding() -> None:
-    rc1 = Rc.from_values(4, 6, 1, 1)
-    rc2 = rc1.apply_padding(1)
-    assert rc2 == Rc(Vec2(6, 8), Vec2(1, 1))
-
-
-def test_zero_rc_apply_padding() -> None:
-    rc1 = Rc(Vec2(0, 0))
-    rc2 = rc1.apply_padding(4)
-    assert rc2 == Rc(8, 8)
-
-
-def test_apply_zero_padding() -> None:
-    rc1 = Rc(4, 6, 1, 1)
-    rc2 = rc1.apply_padding(0)
-    assert rc2 == rc1
-
-
 def test_union() -> None:
     rc1 = Rc(4, 6, 1, 1)
     rc2 = Rc(4, 6, -1, -1)

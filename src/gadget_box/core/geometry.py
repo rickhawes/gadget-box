@@ -354,6 +354,14 @@ class Rc:
         """New Rc with a new center shifted relative to the old center."""
         return self.move_to(self.center + shift)
 
+    def resize_to(self, new_size: Vec2) -> Self:
+        """New Rc with a new size and the same center."""
+        return self.__class__(new_size, self.center)
+
+    def resize(self, expand: Vec2) -> Self:
+        """New Rc with a size increased by `expand` and the same center."""
+        return self.resize_to(self.size + expand)
+
     def dir_position(self, place: Dir2) -> Vec2:
         """
         Returns the position (x,y) of the 'dir' on the rectangle.
@@ -374,13 +382,6 @@ class Rc:
         the `other` are aligned.
         """
         return Rc(other.size, self.place_center(other, place))
-
-    def apply_padding(self, padding: Mm) -> Rc:
-        """
-        Apply padding to the Rc, expanding its size by `padding` amount
-        but not shifting its center.
-        """
-        return Rc(self.size + Vec2(2 * padding, 2 * padding), self.center)
 
     def to_bx(
         self,

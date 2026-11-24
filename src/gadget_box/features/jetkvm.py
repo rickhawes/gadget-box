@@ -9,6 +9,7 @@ class JetKVM(ImportFeature):
     """
     A Jet KVM cutout on a faceplate.
     """
+
     ASSET = "jetkvm_trimmed.brep"
 
     def __init__(self) -> None:

@@ -57,7 +57,8 @@ Vesa panel branch
 
   - [x] Import SVG for AppleTV
   - [ ] Vesa Panel
-  - [ ] More adjustments to the panel to fit devices
+  - [x] Remove spacing from the outside of the plate (make it just between sections)
+  - [x] More layout adjustments to the panel to fit devices
   - [ ] Stands
   - [ ] More height for holes.
 

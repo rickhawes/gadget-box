@@ -61,7 +61,7 @@ class TestLogger:
         self.entries[group_name].append(entry)
 
 
-STD_PLATE_SIZE = Vec3(100, 100, 5)
+STD_PLATE_SIZE = Vec3(60, 60, 5)
 """Standard plate for tests and examples"""
 
 

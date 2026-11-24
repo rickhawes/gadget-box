@@ -7,6 +7,7 @@ from gadget_box import (
     CircleFigure,
     Cutout,
     FaceplateStyle,
+    FeaturePlate,
     RectangleFigure,
     SlotFigure,
     render_rack_faceplate,
@@ -15,17 +16,16 @@ from gadget_box import (
 # A faceplate in with features a declarative style.
 plate = render_rack_faceplate(
     rack_units=1.0,
-    features=[
+    plate=FeaturePlate(
         [
-            Cutout(CircleFigure(5.0)),
-            Cutout(RectangleFigure(10.0, 5.0)),
-            Cutout(SlotFigure(10.0, 5.0), rib=FaceplateStyle.STD_RIB),
+            [
+                Cutout(CircleFigure(5.0)),
+                Cutout(RectangleFigure(10.0, 5.0)),
+                Cutout(SlotFigure(10.0, 5.0), rib=FaceplateStyle.STD_RIB),
+            ]
         ]
-    ],
+    ),
 )
 
 # Show the plate in the OCP viewer
 plate.show()
-
-# Export the plate as a STEP file as well
-plate.export_step("outputs/face_plate_with_div.step")

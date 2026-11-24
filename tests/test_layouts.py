@@ -9,8 +9,8 @@ from gadget_box import (
     Cutout,
     Dir2,
     Feature,
+    FeatureLayout,
     GridLayout,
-    Layout,
     MeasuredRowsColumns,
     Rc,
     RectangleFigure,
@@ -56,13 +56,15 @@ def test_measured_rows_columns() -> None:
     assert m3.more_y == [False, False, True]
 
 
-def sketch_sections(sections: Sequence[Layout.Section]) -> bd.Sketch:
+def sketch_sections(sections: Sequence[FeatureLayout.Section]) -> bd.Sketch:
     sketches: list[bd.Sketch] = []
     for s in sections:
-        plane = bd.Plane(bd.Location(s.origin.to_vector()))
+        origin = bd.Location(s.origin.to_vector())
+        plane = bd.Plane(origin)
         loc = plane * bd.Location(s.bounds.center.to_vector())
         sk = bd.Sketch(
-            loc * (bd.Rectangle(s.bounds.size.x, s.bounds.size.y) - bd.Circle(0.2))
+            loc * bd.Rectangle(s.bounds.size.x, s.bounds.size.y)
+            - origin * bd.Circle(0.2)
         )
         sketches.append(sk)
     return bd.Sketch(sketches)
@@ -136,18 +138,18 @@ def test_align_cell(viewer_logger: TestLogger) -> None:
 
     l1: RowLayout = RowLayout(place=Dir2.CENTER, spacing=2)
     sections = l1.layout_features([[p1, p2]], plate)
-    assert sections[0].bounds == Rc(12, 36)
-    assert sections[1].bounds == Rc(22, 36)
-    assert sections[0].origin == Vec2(-12, 0)
-    assert sections[1].origin == Vec2(7, 0)
+    assert sections[0].bounds == Rc(14, 40)
+    assert sections[1].bounds == Rc(24, 40)
+    assert sections[0].origin == Vec2(-13, 0)
+    assert sections[1].origin == Vec2(8, 0)
     viewer_logger.log(sketch_sections(sections), ALIGN_CELL)
 
     l2 = RowLayout(place=Dir2.SIDE_TOP, spacing=2)
     sections = l2.layout_features([[p1, p2]], plate)
-    assert sections[0].bounds == Rc(12, 36, 0, -15.5)
-    assert sections[1].bounds == Rc(22, 36, 0, -10.5)
-    assert sections[0].origin == Vec2(-12, 15.5)
-    assert sections[1].origin == Vec2(7, 10.5)
+    assert sections[0].bounds == Rc(14, 40, 0, -17.5)
+    assert sections[1].bounds == Rc(24, 40, 0, -12.5)
+    assert sections[0].origin == Vec2(-13, 17.5)
+    assert sections[1].origin == Vec2(8, 12.5)
     viewer_logger.log(sketch_sections(sections), ALIGN_CELL)
 
     l3 = RowLayout(place=Dir2.SIDE_LEFT, spacing=2)
@@ -165,7 +167,7 @@ def test_even_col_layout(viewer_logger: TestLogger) -> None:
     p3 = Spacer(20, 20)
 
     layout = RowLayout(equal_widths=True, spacing=2)
-    plate = Rc(60, 30)
+    plate = Rc(64, 30)
     sections = layout.layout_features([[p1, p2, p3]], plate)
 
     viewer_logger.log(sketch_sections(sections), SINGLE_ROW)
@@ -384,6 +386,6 @@ def test_render_features(viewer_logger: TestLogger) -> None:
 
     m2 = Assembler.make_with_block(BoxBlock(60, 60, 10))
     l2 = RowLayout(place=Dir2.SIDE_BOTTOM, spacing=5)
-    l2.render_features([[c1, c1]], m2)
+    l2.render_features([[c1, c1]], m2, m2.plate_rc.resize(Vec2(-2, -2)))
     r2 = m2.render()
     viewer_logger.log(r2.part)

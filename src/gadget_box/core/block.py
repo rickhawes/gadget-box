@@ -91,15 +91,15 @@ class HolePatternBlock(Block):
     @property
     @override
     def size(self) -> Vec3:
-        return Vec3(self.width, self.height, self.width)
+        return Vec3(self.width, self.height, self.depth)
 
     @override
     def render(self, cut: bool = False) -> Piece:
-        extrusion = bd.extrude(self.hole_pattern.sketch(), self.depth)
-        part = bd.Part(
-            self.hole_pattern.locations(Vec2(self.width, self.height)) * extrusion
+        single_hole = bd.extrude(self.hole_pattern.sketch(), self.depth)
+        holes = bd.Part(
+            self.hole_pattern.locations(Vec2(self.width, self.height)) * single_hole
         )
-        return Piece(part, cut)
+        return Piece(bd.Location((0, 0, -self.depth / 2)) * holes, cut)
 
 
 # endregion

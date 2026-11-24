@@ -9,6 +9,7 @@ class Keystone(ImportFeature):
     """
     Add Network Keystone cutout to a face plate.
     """
+
     ASSET = "keystone.brep"
 
     def __init__(self) -> None:

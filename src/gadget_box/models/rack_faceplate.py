@@ -8,8 +8,7 @@ from gadget_box.core import (
     AxDir3,
     Dir2,
     ExtrudedBlock,
-    FeatureList,
-    Layout,
+    FeaturePlate,
     Mm,
     PlateBlock,
     Rc,
@@ -39,8 +38,6 @@ class FaceplateStyle:
     """Start the bottom with a half unit"""
     rib: Rib = Rib(2.0, 1.0)
     """Rib size for the plate"""
-    layout: Layout = RowLayout()
-    """The layout of the face plate."""
 
     PLAIN: ClassVar["FaceplateStyle"]
     """Plain or default style"""
@@ -60,7 +57,7 @@ FaceplateStyle.WITH_RIB = FaceplateStyle(rib=FaceplateStyle.STD_RIB)
 def render_rack_faceplate(
     rack_units: float,
     style: FaceplateStyle = FaceplateStyle.PLAIN,
-    features: FeatureList | None = None,
+    plate: FeaturePlate | None = None,
 ) -> Rendering:
     """
     Render the faceplate according to the parameters.
@@ -69,9 +66,7 @@ def render_rack_faceplate(
         rack_units (float): the height of the plate in rack units.
         style (FaceplateSytle): the sytle used to render the plate,
             with PLAIN as the default.
-        features (FeatureList): the features to place on the plate.
-        layout (Layout): the layout to use for features. Default is
-            RowLayout.
+        features: The features to place on the face plate.
 
     Returns:
         A rendering of the faceplate.
@@ -109,7 +104,7 @@ def render_rack_faceplate(
         add_rib(Dir2.Y_MINUS)
 
     # features
-    if features is not None:
-        style.layout.render_features(features, asm, feature_area)
+    if plate is not None:
+        plate.render_features(asm, RowLayout())
 
     return asm.render(label="faceplate")
