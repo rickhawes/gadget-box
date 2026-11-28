@@ -8,6 +8,7 @@ See Also:
     `Block` - The 3d extrusion of a `Figure`
 """
 
+import functools
 import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -19,6 +20,7 @@ from .corners import Corners, RoundedCorners, SquareCorners
 from .geometry import Ax2, AxDir, Degree, Mm, Rc, Vec2
 from .hole_patterns import HolePattern, fill_holes
 from .print_dims import E
+from .resources import ResourcePath
 
 #
 # region Base classes
@@ -349,6 +351,75 @@ class TriangleFigure(Figure):
         if self.holes is not None:
             sk = fill_holes(sk, self.size, self.holes)
         return sk
+
+
+class PolyLineFigure(Figure):
+    """A figure defined by a polyline."""
+
+    pts: Sequence[Vec2]
+    _size: Vec2
+
+    def __init__(self, pts: Sequence[Vec2]) -> None:
+        self.pts = pts
+        min_x = min(pt.x for pt in pts)
+        min_y = min(pt.y for pt in pts)
+        max_x = max(pt.x for pt in pts)
+        max_y = max(pt.y for pt in pts)
+        self._size = Vec2(max_x - min_x, max_y - min_y)
+
+    @property
+    @override
+    def size(self) -> Vec2:
+        return self._size
+
+    @override
+    def sketch(self) -> bd.Sketch:
+        pts = [pt.to_vector() for pt in self.pts]
+        sk = bd.make_face(bd.Polyline(pts, close=True))
+        return sk
+
+
+class SvgFigure(Figure):
+    """A svg imported figure"""
+
+    SVG_SUFFIX: str = ".svg"
+
+    def __init__(self, resource: ResourcePath) -> None:
+        """
+        Initialize the SVG with the given path or asset
+        name.
+        """
+        if resource.suffix != self.SVG_SUFFIX:
+            raise ValueError(f"Expected SVG file, got {resource.suffix}")
+        self.resource = resource
+
+    @functools.cached_property
+    def shape(self) -> bd.Sketch:
+        """
+        Returns the shape of the part. Cached to avoid re-importing.
+        """
+        with self.resource.use() as path:
+            svg = bd.import_svg(path)
+            return bd.make_face(svg.wire())
+
+    @functools.cached_property
+    def bounds(self) -> Rc:
+        """Returns the bounds of the shape"""
+        bbox = self.shape.bounding_box()
+        center = bbox.center()
+        return Rc(bbox.size.X, bbox.size.Y, center.X, center.Y)
+
+    @override
+    @property
+    def size(self) -> Vec2:
+        """
+        Returns the size of the import. Cached to avoid recomputing.
+        """
+        return self.bounds.size
+
+    @override
+    def sketch(self) -> bd.Sketch:
+        return bd.Location((-self.bounds.center.x, -self.bounds.center.y)) * self.shape
 
 
 # endregion

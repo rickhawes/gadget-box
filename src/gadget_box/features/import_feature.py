@@ -1,9 +1,8 @@
 """Import from a file the shape and place on it on a plate."""
 
-from pathlib import Path
 from typing import override
 
-from gadget_box.core import Assembler, BoxBlock, Feature, ImportBlock
+from gadget_box.core import Assembler, BoxBlock, Feature, ImportBlock, ResourcePath
 
 
 class ImportFeature(Feature):
@@ -16,8 +15,7 @@ class ImportFeature(Feature):
 
     def __init__(
         self,
-        file: str | None = None,
-        asset: str | None = None,
+        resource: ResourcePath,
         cutout: bool = True,
     ) -> None:
         """
@@ -25,18 +23,12 @@ class ImportFeature(Feature):
         optional parameters.
 
         Args:
-            file (Path): The path to the BREP or STL file.
-            asset (str): The name of the asset to import.
+            resource (ResourcePath): The name of the asset or file to import.
             cutout (bool, optional): Whether to cut out the part
                 from the enclosing model or place on top of it. Defaults to True.
         """
         self.cutout = cutout
-        if file is not None:
-            self.block = ImportBlock(file=Path(file))
-        elif asset is not None:
-            self.block = ImportBlock(asset=Path(ImportFeature.ASSET_PATH + "/" + asset))
-        else:
-            raise ValueError("Either path or asset must be provided")
+        self.block = ImportBlock(resource)
 
     @override
     def desired_size(self) -> Feature.DesiredSize:

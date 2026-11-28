@@ -1,5 +1,9 @@
 # pylint: disable=missing-module-docstring, duplicate-code
 # <AUTOGEN_INIT>
+from gadget_box.features.apple_tv import (
+    AppleTVDims,
+    AppleTVHolder,
+)
 from gadget_box.features.basic_holder import (
     BasicHolderStyle,
     build_basic_holder,
@@ -39,6 +43,8 @@ from gadget_box.features.through_holes import (
 )
 
 __all__ = [
+    "AppleTVDims",
+    "AppleTVHolder",
     "BasicHolderStyle",
     "BoxHolder",
     "CircleCutout",

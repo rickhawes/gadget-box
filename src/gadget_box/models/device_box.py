@@ -10,11 +10,11 @@ from gadget_box.core import (
     Bx,
     CutoutFigure,
     ExtrudedBlock,
-    FeatureList,
     Figure,
     GridLayout,
     Layout,
     Mm,
+    PlateDict,
     Rc,
     RectangleFigure,
     Rendering,
@@ -75,7 +75,7 @@ class DeviceBoxStyle:
 
 def render_device_box(
     interior_size: Vec3,
-    features_by_side: dict[AxDir3, FeatureList] | None = None,
+    features_by_side: PlateDict | None = None,
     style: DeviceBoxStyle = DeviceBoxStyle(),
 ) -> tuple[Rendering, Rendering]:
     """Assemble a basic device box with a base and a lid.
@@ -100,7 +100,7 @@ def render_device_box(
         )
         # add base features
         if AxDir3.BOTTOM in features_by_side:
-            features = features_by_side[AxDir3.BOTTOM]
+            features = features_by_side[AxDir3.BOTTOM].features
             style.base.layout.render_features(
                 features, base_asm, Rc(interior_size.to_2d())
             )
@@ -133,7 +133,7 @@ def render_device_box(
                     wall_dir.to_ax3(),
                 )
                 wall_asm = base_asm.make_sub(inset_wall_bx, wall_dir.to_opposite())
-                features = features_by_side[wall_dir]
+                features = features_by_side[wall_dir].features
                 style.wall.layout.render_features(features, wall_asm)
 
         return base_asm
@@ -152,7 +152,7 @@ def render_device_box(
         asm.place_block(lip_block)
         # add features if present
         if AxDir3.TOP in features_by_side:
-            features = features_by_side[AxDir3.TOP]
+            features = features_by_side[AxDir3.TOP].features
             style.lid.layout.render_features(features, asm, Rc(interior_size.to_2d()))
         return asm
 
@@ -164,15 +164,14 @@ def render_device_box(
 def _common_figures(size: Vec3, style: DeviceBoxStyle) -> tuple[Figure, Figure, Figure]:
     """Create the inner, lip, and outer outline figures."""
     wt = style.wall.thickness
-    wtv = Vec2(wt, wt)
     cx = cy = style.fastener.layout_radius * 2
 
     inner_r = style.fastener.layout_radius
     inner_size = size.to_2d() + 2 * Vec2(cx, cy)
     lip_r = inner_r + 0.5 * wt
-    lip_size = inner_size + wtv
+    lip_size = inner_size + Vec2(wt, wt)
     outer_r = lip_r + 0.5 * wt
-    outer_size = lip_size + wtv
+    outer_size = lip_size + Vec2(wt, wt)
 
     # common figures
     c = RoundedInsetCorners(cx, cy) if cx > 0 and cy > 0 else None

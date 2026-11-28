@@ -28,6 +28,8 @@ from gadget_box.core.corners import (
 from gadget_box.core.feature import (
     Feature,
     FeatureList,
+    Plate,
+    PlateDict,
     Rib,
 )
 from gadget_box.core.figures import (
@@ -38,10 +40,12 @@ from gadget_box.core.figures import (
     Figure,
     Op2,
     OutsetFigure,
+    PolyLineFigure,
     RectangleFigure,
     RingFigure,
     RotatedFigure,
     SlotFigure,
+    SvgFigure,
     TrapezoidFigure,
     TriangleFigure,
 )
@@ -84,6 +88,11 @@ from gadget_box.core.rendering import (
     Rendering,
     show_multiple,
 )
+from gadget_box.core.resources import (
+    AssetPath,
+    FilePath,
+    ResourcePath,
+)
 from gadget_box.core.row_column_collection import (
     RowColumnCollection,
 )
@@ -97,6 +106,7 @@ from gadget_box.core.test_fixtures import (
 __all__ = [
     "AlignedFigure",
     "Assembler",
+    "AssetPath",
     "Ax2",
     "Ax3",
     "AxDir",
@@ -122,6 +132,7 @@ __all__ = [
     "Feature",
     "FeatureList",
     "Figure",
+    "FilePath",
     "GridLayout",
     "HexFill",
     "HolePattern",
@@ -135,10 +146,14 @@ __all__ = [
     "Op2",
     "OutsetFigure",
     "Piece",
+    "Plate",
     "PlateBlock",
+    "PlateDict",
+    "PolyLineFigure",
     "Rc",
     "RectangleFigure",
     "Rendering",
+    "ResourcePath",
     "Rib",
     "RingFigure",
     "RotatedFigure",
@@ -152,6 +167,7 @@ __all__ = [
     "SquareCorners",
     "SquareFill",
     "StackBlock",
+    "SvgFigure",
     "TestLogger",
     "TrapezoidFigure",
     "TriangleFigure",

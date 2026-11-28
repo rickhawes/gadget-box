@@ -9,7 +9,6 @@ See Also:
 """
 
 import functools
-import importlib.resources
 import pathlib
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -22,6 +21,7 @@ from .figures import Figure, RectangleFigure, RingFigure
 from .geometry import Degree, Mm, Vec2, Vec3
 from .hole_patterns import HolePattern
 from .piece import Piece
+from .resources import ResourcePath
 
 #
 # region Block interface and the generic ExtrudedBlock
@@ -251,36 +251,16 @@ class ImportBlock(Block):
     BREP_SUFFIX: str = ".brep"
     STL_SUFFIX: str = ".stl"
 
-    file: pathlib.Path | None = None
-    asset: str | None = None
-    asset_folder: str | None = None
+    resource: ResourcePath
 
-    def __init__(
-        self,
-        file: pathlib.Path | None = None,
-        asset: pathlib.Path | None = None,
-    ) -> None:
+    def __init__(self, resource: ResourcePath) -> None:
         """
         Initialize the ImportBlock with the given path or asset
         name and optional parameters.
-
-        Args:
-            file (Path): The path to the BREP or STL file.
-            asset (Path): The path to the asset to import.
         """
-        if file is not None:
-            if not file.exists():
-                raise ValueError(f"Path does not exist: {file}")
-            if not (file.suffix in [self.BREP_SUFFIX, self.STL_SUFFIX]):
-                raise ValueError(f"Expected BREP or STL file, got {file.suffix}")
-            self.file = file
-        elif asset is not None:
-            self.asset_folder = str(asset.parent)
-            self.asset = asset.name
-            if len(self.asset_folder) == 0:
-                raise ValueError("asset must contain a folder")
-        else:
-            raise ValueError("Either path or asset must be provided")
+        if resource.suffix not in (self.BREP_SUFFIX, self.STL_SUFFIX):
+            raise ValueError(f"Invalid suffix: {resource.suffix}")
+        self.resource = resource
 
     @functools.cached_property
     def shape(self) -> bd.Shape[bd.TopoDS_Solid]:
@@ -309,15 +289,8 @@ class ImportBlock(Block):
                 case _:
                     raise ValueError(f"Unexpected file suffix: {path.suffix}")
 
-        if self.asset_folder is not None and self.asset is not None:
-            # assets may be zipped when stored, so extract to a temporary directory
-            resource_path = importlib.resources.files(self.asset_folder) / self.asset
-            with importlib.resources.as_file(resource_path) as asset_path:
-                return import_path(asset_path)
-        elif self.file is not None:
-            return import_path(self.file)
-        else:
-            raise ValueError("No asset or path specified")
+        with self.resource.use() as path:
+            return import_path(path)
 
     @functools.cached_property
     def size(self) -> Vec3:

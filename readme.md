@@ -55,7 +55,7 @@ The project directory structure is as follows:
 
 Vesa panel branch
 
-  - [ ] Import SVG for AppleTV
+  - [x] Import SVG for AppleTV
   - [ ] Vesa Panel
   - [ ] More adjustments to the panel to fit devices
   - [ ] Stands
