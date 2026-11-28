@@ -53,18 +53,25 @@ The project directory structure is as follows:
 
  ## TODO
 
- To make a reasonable library requires
+Vesa panel branch
+
+  - [ ] Import SVG for AppleTV
+  - [ ] Vesa Panel
+  - [ ] More adjustments to the panel to fit devices
+  - [ ] Stands
+  - [ ] More height for holes.
+
+To make a reasonable library requires:
 
   - [x] Convert to python and build123d
   - [x] WalledHolder, PuckHolder, CornerHolder parts 
   - [x] Shelves
   - [x] ValueErrors instead of asserts
-  - [ ] SVG primative 
   - [x] Fill pattern for primatives using intersections
   - [x] Layout redesign with spacers 
   - [x] Holders for shelves
   - [ ] Extract pictures for the readme
   - [ ] Documentation add more examples and usage instructions. Seperated the programming stuff. 
-  - [ ] Assembler: bound box
+  - [x] Assembler: bound box
   - [x] Model -> functions
-  - [ ] Look at import style standard (consider the google style)
+  - [X] Look at import style standard (consider the google style)
