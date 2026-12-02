@@ -361,11 +361,7 @@ class PolyLineFigure(Figure):
 
     def __init__(self, pts: Sequence[Vec2]) -> None:
         self.pts = pts
-        min_x = min(pt.x for pt in pts)
-        min_y = min(pt.y for pt in pts)
-        max_x = max(pt.x for pt in pts)
-        max_y = max(pt.y for pt in pts)
-        self._size = Vec2(max_x - min_x, max_y - min_y)
+        self._size = Vec2.to_bound(pts).size
 
     @property
     @override

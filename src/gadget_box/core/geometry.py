@@ -9,7 +9,7 @@ See Also:
 
 from dataclasses import dataclass
 from enum import Enum, IntEnum, auto
-from typing import Self, TypeAlias
+from typing import Self, Sequence, TypeAlias
 
 import build123d as bd
 
@@ -229,6 +229,17 @@ class Vec2:
     def from_vector(cls, vec: bd.Vector) -> Vec2:
         """Covert from a build123d vector."""
         return Vec2(vec.X, vec.Y)
+
+    @staticmethod
+    def to_bound(pts: Sequence[Vec2]) -> Rc:
+        """Return the bounding rectangle for the sequence."""
+        min_x = min(pt.x for pt in pts)
+        min_y = min(pt.y for pt in pts)
+        max_x = max(pt.x for pt in pts)
+        max_y = max(pt.y for pt in pts)
+        return Rc(
+            max_x - min_x, max_y - min_y, (min_x + max_x) / 2, (min_y + max_y) / 2
+        )
 
 
 @dataclass(frozen=True, init=False)

@@ -28,13 +28,9 @@ class MultipleHoles(Feature):
 
     def __init__(self, locations: Sequence[Vec2], hole_diameter: Mm) -> None:
         # compute the min and max of the locations to center the holes
-        min_x = min(l.x for l in locations)
-        max_x = max(l.x for l in locations)
-        min_y = min(l.y for l in locations)
-        max_y = max(l.y for l in locations)
-        center = Vec2((min_x + max_x) / 2, (min_y + max_y) / 2)
-        self._pattern_size = Vec2(max_x - min_x, max_y - min_y)
-        self._pattern = [l - center for l in locations]
+        bound = Vec2.to_bound(locations)
+        self._pattern_size = bound.size
+        self._pattern = [l - bound.center for l in locations]
         self.hole_diameter = hole_diameter
 
     @override
