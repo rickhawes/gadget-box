@@ -10,9 +10,8 @@ See Also:
 
 import functools
 import pathlib
-from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Sequence, override
+from typing import Any, Protocol, Sequence, runtime_checkable
 
 import build123d as bd
 
@@ -28,20 +27,25 @@ from .resources import ResourcePath
 #
 
 
-class Block(ABC):
-    """3d shapes which are composed by an `Assembler`"""
+@runtime_checkable
+class Block(Protocol):
+    """Protocol for 3d shapes which are composed by an `Assembler`"""
 
     @property
-    @abstractmethod
     def size(self) -> Vec3:
         """Returns the size of the shape in 3d."""
+        ...
 
-    @abstractmethod
     def render(self, cut: bool = False) -> Piece:
-        """Extrudes the shape centered on the plane and the z-axis of the plane"""
+        """Extrudes the shape centered on the plane and the z-axis of the plane.
+
+        Args:
+            cut (bool) - Whether the piece is in add or subtract mode.
+        """
+        ...
 
 
-class ExtrudedBlock(Block):
+class ExtrudedBlock:
     """A prism block is an extrusion of a 2d figure.
 
     Attributes:
@@ -63,20 +67,20 @@ class ExtrudedBlock(Block):
         self.taper = taper
 
     @property
-    @override
     def size(self) -> Vec3:
+        """Size of the block."""
         size2d = self.figure.size
         return Vec3(size2d.x, size2d.y, self.amount)
 
-    @override
     def render(self, cut: bool = False) -> Piece:
+        """Render the block as a Piece."""
         extrusion = bd.extrude(self.figure.sketch(), self.amount, taper=self.taper)
         part = bd.Location((0, 0, -self.amount / 2)) * extrusion
         return Piece(part, cut)
 
 
 @dataclass
-class HolePatternBlock(Block):
+class HolePatternBlock:
     """A block that just contains the hole pattern.
 
     Useful to cut out of a plate. Note that this operation will happen in 3d
@@ -89,12 +93,12 @@ class HolePatternBlock(Block):
     hole_pattern: HolePattern
 
     @property
-    @override
     def size(self) -> Vec3:
+        """Size of the block."""
         return Vec3(self.width, self.height, self.depth)
 
-    @override
     def render(self, cut: bool = False) -> Piece:
+        """Render the block as a Piece."""
         single_hole = bd.extrude(self.hole_pattern.sketch(), self.depth)
         holes = bd.Part(
             self.hole_pattern.locations(Vec2(self.width, self.height)) * single_hole
@@ -121,7 +125,7 @@ class BoxBlock(ExtrudedBlock):
 
 
 @dataclass
-class ConeBlock(Block):
+class ConeBlock:
     """A cone block with a circular top and base.
 
     See Also:
@@ -133,13 +137,13 @@ class ConeBlock(Block):
     height: Mm
 
     @property
-    @override
     def size(self) -> Vec3:
+        """Size of the block."""
         max_radius = max(self.base_radius, self.top_radius)
         return Vec3(2 * max_radius, 2 * max_radius, self.height)
 
-    @override
     def render(self, cut: bool = False) -> Piece:
+        """Render the block as a Piece."""
         part = bd.Location((0, 0, self.height / 2)) * bd.Cone(
             self.base_radius, self.top_radius, self.height
         )
@@ -147,7 +151,7 @@ class ConeBlock(Block):
 
 
 @dataclass
-class CylinderBlock(Block):
+class CylinderBlock:
     """A cylinder block.
 
     See Also:
@@ -158,17 +162,17 @@ class CylinderBlock(Block):
     height: Mm
 
     @property
-    @override
     def size(self) -> Vec3:
+        """Size of the block."""
         return Vec3(2 * self.radius, 2 * self.radius, self.height)
 
-    @override
     def render(self, cut: bool = False) -> Piece:
+        """Render the block as a Piece."""
         return Piece(bd.Cylinder(self.radius, self.height), cut)
 
 
 @dataclass(init=False)
-class CounterSinkBlock(Block):
+class CounterSinkBlock:
     """CounterSink shaped block.
 
     Has a top lip cylinder, a 90 degree cone, and hole. Useful
@@ -194,12 +198,12 @@ class CounterSinkBlock(Block):
         self.top_length = top_length
 
     @property
-    @override
     def size(self) -> Vec3:
+        """Size of the block."""
         return Vec3(self.top_diameter, self.top_diameter, self.length)
 
-    @override
     def render(self, cut: bool = False) -> Piece:
+        """Render the block as a Piece."""
         # assume 90 angle
         top_z = self.length / 2 - self.top_length / 2
         if self.top_length > 0:
@@ -240,7 +244,7 @@ class PlateBlock(ExtrudedBlock):
         super().__init__(RectangleFigure(width, height, corners, holes), depth)
 
 
-class ImportBlock(Block):
+class ImportBlock:
     """An block formed from a BREP file or an STL file.
 
     BREP files are imported rapidly, while STL files are converted to a
@@ -263,24 +267,24 @@ class ImportBlock(Block):
         self.resource = resource
 
     @functools.cached_property
-    def shape(self) -> bd.Shape[bd.TopoDS_Solid]:
+    def shape(self) -> bd.Shape[Any]:  # pyrefly: ignore
         """
         Returns the shape of the part. Cached to avoid re-importing.
         """
 
-        def convert_stl(path: pathlib.Path) -> bd.Shape[bd.TopoDS_Solid]:
+        def convert_stl(path: pathlib.Path) -> bd.Shape[Any]:
             # Import the STL file and center it around the bounding box
             importer = bd.Mesher(unit=bd.Unit.MM)
             full_mesh = importer.read(path)[0]
             center = bd.Shape.combined_center(
-                [full_mesh], center_of=bd.CenterOf.BOUNDING_BOX
+                [full_mesh],
+                center_of=bd.CenterOf.BOUNDING_BOX,
             )
-            centered_mesh = full_mesh.move(
-                bd.Location((-center.X, -center.Y, -center.Z))
-            )
+            center_loc = bd.Location((-center.X, -center.Y, -center.Z))
+            centered_mesh = full_mesh.move(center_loc)
             return centered_mesh
 
-        def import_path(path: bd.Path) -> bd.Shape[bd.TopoDS_Solid]:
+        def import_path(path: bd.Path) -> bd.Shape[Any]:
             match path.suffix:
                 case self.STL_SUFFIX:
                     return convert_stl(path)
@@ -303,20 +307,20 @@ class ImportBlock(Block):
         )
         return Vec3(bbox.size.X, bbox.size.Y, bbox.size.Z)
 
-    @override
     def render(self, cut: bool = False) -> Piece:
+        """Render the block as a Piece."""
         return Piece(self.shape.solid(), cut)
 
 
 @dataclass
-class StackBlock(Block):
+class StackBlock:
     """TODO: Make dir and align work features for this stack"""
 
     blocks: Sequence[Block]
 
     @property
-    @override
     def size(self) -> Vec3:
+        """Size of the block."""
         return Vec3(
             max(e.size.x for e in self.blocks),
             max(e.size.y for e in self.blocks),
@@ -324,6 +328,7 @@ class StackBlock(Block):
         )
 
     def render(self, cut: bool = False) -> Piece:
+        """Render the block as a Piece."""
         size = self.size
         stack_dz = -size.z / 2
         locs: list[bd.Location] = []

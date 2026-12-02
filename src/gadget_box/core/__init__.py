@@ -27,6 +27,7 @@ from gadget_box.core.corners import (
 )
 from gadget_box.core.feature import (
     Feature,
+    FeatureDesiredSize,
     FeatureList,
     Rib,
 )
@@ -130,6 +131,7 @@ __all__ = [
     "E",
     "ExtrudedBlock",
     "Feature",
+    "FeatureDesiredSize",
     "FeatureLayout",
     "FeatureList",
     "FeaturePlate",

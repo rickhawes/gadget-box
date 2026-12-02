@@ -1,14 +1,13 @@
 """A holder for a puck shaped device."""
 
 from dataclasses import dataclass
-from typing import override
 
 from gadget_box.core import (
     Assembler,
     AxDir3,
     Bx,
     ExtrudedBlock,
-    Feature,
+    FeatureDesiredSize,
     Mm,
     RectangleFigure,
     RoundedCorners,
@@ -20,7 +19,7 @@ from gadget_box.core import (
 from .basic_holder import BasicHolderStyle, build_basic_holder
 
 
-class PuckHolder(Feature):
+class PuckHolder:
     """A holder for a puck-shaped device on a faceplate.
 
     Puck holders are used to hold many different types of
@@ -77,14 +76,14 @@ class PuckHolder(Feature):
         self.device_rounding = device_rounding
         self.style = style
 
-    @override
-    def desired_size(self) -> Feature.DesiredSize:
+    def desired_size(self) -> FeatureDesiredSize:
+        """Return the desired size of the holder."""
         wall = 2 * self.style.wall_thickness
         size = self.device_size.to_2d() + Vec2(wall, wall)
-        return Feature.DesiredSize(size)
+        return FeatureDesiredSize(size)
 
-    @override
     def render(self, asm: Assembler) -> None:
+        """Render the holder to the `asm`."""
         # geometry
         dx, dy, dz = self.device_size.to_tuple()
         pd = asm.plate_depth

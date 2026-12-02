@@ -66,10 +66,8 @@ pythonpath = [
 [tool.pylint.format]
 max-line-length = 88
 
-[tool.ty]
-
 [tool.pyrefly]
 python-platform = "all"
-preset = "all"
+preset = "default"
 infer-with-first-use = false
 

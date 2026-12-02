@@ -1,13 +1,12 @@
 """A holder for a box on a faceplate."""
 
 from dataclasses import dataclass
-from typing import override
 
 from gadget_box.core import (
     Assembler,
     CutoutFigure,
     ExtrudedBlock,
-    Feature,
+    FeatureDesiredSize,
     Mm,
     OutsetFigure,
     PlateBlock,
@@ -21,7 +20,7 @@ from gadget_box.core import (
 from .basic_holder import BasicHolderStyle, build_basic_holder
 
 
-class BoxHolder(Feature):
+class BoxHolder:
     """A holder for a box-shaped device on a faceplate.
 
     Box holders are used to hold many different types of box-shaped
@@ -91,14 +90,14 @@ class BoxHolder(Feature):
             self.device_size.x > 0 and self.device_size.y > 0 and self.device_size.z > 0
         ), "device_size must be positive"
 
-    @override
-    def desired_size(self) -> Feature.DesiredSize:
+    def desired_size(self) -> FeatureDesiredSize:
+        """The desired size includes wall thickness."""
         wall = 2 * self.style.wall_thickness
         size = self.device_size.to_2d() + Vec2(wall, wall)
-        return Feature.DesiredSize(size)
+        return FeatureDesiredSize(size)
 
-    @override
     def render(self, asm: Assembler) -> None:
+        """Render the holder to the `asm`."""
         # geometry
         dx, dy, r = self.device_size.x, self.device_size.y, self.device_rounding
         holder_depth = (

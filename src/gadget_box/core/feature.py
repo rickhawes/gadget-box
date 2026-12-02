@@ -7,36 +7,36 @@ See Also:
     `Layout` - Classes to place features on a plate.
 """
 
-from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Sequence, TypeAlias
+from typing import Protocol, Sequence, TypeAlias, runtime_checkable
 
 from .assembler import Assembler
 from .geometry import Mm, Vec2
 
 
-class Feature(ABC):
+@dataclass(frozen=True)
+class FeatureDesiredSize:
     """
-    Base class for all features of a `Model`.
+    Represents the desired size of a `ModelPart` on a plate.
+    Contains the minimum size and a flag if the feature wants more space than the
+    minimum size.
     """
 
-    @dataclass(frozen=True)
-    class DesiredSize:
-        """
-        Represents the desired size of a `ModelPart` on a plate.
-        Contains the minimum size and a flag if the feature wants more space than the
-        minimum size.
-        """
+    min_size: Vec2
+    """The minimum size of the plate for rendering."""
+    more_x: bool = False
+    """Whether the part wants more space than the minimum size."""
+    more_y: bool = False
+    """Whether the part wants more space than the minimum size."""
 
-        min_size: Vec2
-        """The minimum size of the plate for rendering."""
-        more_x: bool = False
-        """Whether the part wants more space than the minimum size."""
-        more_y: bool = False
-        """Whether the part wants more space than the minimum size."""
 
-    @abstractmethod
-    def desired_size(self) -> DesiredSize:
+@runtime_checkable
+class Feature(Protocol):
+    """
+    Protocol for features that can be added to a `Model`.
+    """
+
+    def desired_size(self) -> FeatureDesiredSize:
         """
         Return the desired size of plate for rendering.
         The part will always get at least the minimum size of the plate.
@@ -46,7 +46,6 @@ class Feature(ABC):
                 rendering.
         """
 
-    @abstractmethod
     def render(self, asm: Assembler) -> None:
         """
         Render the feature into the passed in Assembler.

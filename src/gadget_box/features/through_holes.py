@@ -1,9 +1,9 @@
 """Holes that go through the plate."""
 
 from enum import Enum
-from typing import Sequence, override
+from typing import Sequence
 
-from gadget_box.core import Assembler, CylinderBlock, Feature, Mm, Vec2
+from gadget_box.core import Assembler, CylinderBlock, FeatureDesiredSize, Mm, Vec2
 
 
 class StandardScrewDiameters(float, Enum):
@@ -16,7 +16,7 @@ class StandardScrewDiameters(float, Enum):
     M6 = 6.1
 
 
-class MultipleHoles(Feature):
+class MultipleHoles:
     """Multple through holes"""
 
     _pattern: list[Vec2]
@@ -33,13 +33,13 @@ class MultipleHoles(Feature):
         self._pattern = [l - bound.center for l in locations]
         self.hole_diameter = hole_diameter
 
-    @override
-    def desired_size(self) -> Feature.DesiredSize:
+    def desired_size(self) -> FeatureDesiredSize:
+        """Desired size includes size of the pattern the hole diameter."""
         size = self._pattern_size + Vec2(self.hole_diameter, self.hole_diameter)
-        return Feature.DesiredSize(min_size=size)
+        return FeatureDesiredSize(min_size=size)
 
-    @override
     def render(self, asm: Assembler) -> None:
+        """Render the holes in the assembler."""
         hole = CylinderBlock(self.hole_diameter / 2, asm.plate_depth)
         places = [Assembler.Place(offset=l) for l in self._pattern]
         asm.place_block(hole, places, cut=True)
@@ -49,6 +49,12 @@ class FourHoles(MultipleHoles):
     """4 holes at the corners of a rectangle."""
 
     def __init__(self, width: Mm, height: Mm, hole_diameter: Mm) -> None:
+        """
+        Args:
+            width: The width of the rectangle.
+            height: The height of the rectangle.
+            hole_diameter: The diameter of the holes.
+        """
         dx, dy = width / 2, height / 2
         pattern = [Vec2(-dx, -dy), Vec2(-dx, dy), Vec2(dx, -dy), Vec2(dx, dy)]
         super().__init__(pattern, hole_diameter)

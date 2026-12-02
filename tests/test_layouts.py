@@ -376,6 +376,7 @@ def test_sparse_equal_grid(viewer_logger: TestLogger) -> None:
 
 def test_render_features(viewer_logger: TestLogger) -> None:
     c1 = Cutout(RectangleFigure(5, 5))
+    assert isinstance(c1, Feature)
 
     # center
     m1 = Assembler.make_with_block(BoxBlock(60, 60, 10))

@@ -1,11 +1,15 @@
 """Import from a file the shape and place on it on a plate."""
 
-from typing import override
+from gadget_box.core import (
+    Assembler,
+    BoxBlock,
+    FeatureDesiredSize,
+    ImportBlock,
+    ResourcePath,
+)
 
-from gadget_box.core import Assembler, BoxBlock, Feature, ImportBlock, ResourcePath
 
-
-class ImportFeature(Feature):
+class ImportFeature:
     """A Feature formed using a STL or BREP file"""
 
     ASSET_PATH: str = "gadget_box.assets"
@@ -30,12 +34,12 @@ class ImportFeature(Feature):
         self.cutout = cutout
         self.block = ImportBlock(resource)
 
-    @override
-    def desired_size(self) -> Feature.DesiredSize:
-        return Feature.DesiredSize(self.block.size.to_2d(), False)
+    def desired_size(self) -> FeatureDesiredSize:
+        """Return of the import."""
+        return FeatureDesiredSize(self.block.size.to_2d(), False)
 
-    @override
     def render(self, asm: Assembler) -> None:
+        """Render the import to the `asm`."""
         if self.cutout:
             # Cutout the plate first
             cutout_asm = asm.make_cutout_sub()

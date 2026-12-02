@@ -1,12 +1,10 @@
 """A plate cutout feature."""
 
-from typing import override
-
 from gadget_box.core import (
     Assembler,
     CircleFigure,
     ExtrudedBlock,
-    Feature,
+    FeatureDesiredSize,
     Figure,
     Mm,
     Rib,
@@ -15,13 +13,15 @@ from gadget_box.core import (
 )
 
 
-class Cutout(Feature):
+class Cutout:
     """
     A cutout of a plate. It can also be outlined with a rib.
     """
 
     shape: Figure
+    """Figure to use"""
     rib: Rib | None
+    """Rib to use"""
 
     def __init__(self, shape: Figure, rib: Rib | None = None) -> None:
         """
@@ -32,14 +32,14 @@ class Cutout(Feature):
         self.shape = shape
         self.rib = rib
 
-    @override
-    def desired_size(self) -> Feature.DesiredSize:
+    def desired_size(self) -> FeatureDesiredSize:
+        """Desired cutout size."""
         rib = 2 * self.rib.width if self.rib is not None else 0
         size = self.shape.size + Vec2(rib, rib)
-        return Feature.DesiredSize(size, False)
+        return FeatureDesiredSize(size, False)
 
-    @override
     def render(self, asm: Assembler) -> None:
+        """Render the feature on the assembler."""
         # the same rendering formula is used for all types of cutouts
         cutout_asm = asm.make_cutout_sub()
         cutout_asm.place_block(ExtrudedBlock(self.shape, asm.plate_depth))

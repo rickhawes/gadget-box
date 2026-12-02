@@ -5,14 +5,13 @@ a general device shape.
 """
 
 from dataclasses import dataclass
-from typing import override
 
 from gadget_box.core import (
     Assembler,
     Corners,
     CutoutFigure,
     ExtrudedBlock,
-    Feature,
+    FeatureDesiredSize,
     Figure,
     InsetCorners,
     Mm,
@@ -22,7 +21,7 @@ from gadget_box.core import (
 )
 
 
-class GeneralCornerHolder(Feature):
+class GeneralCornerHolder:
     """
     A corner holder for a general shape.
     """
@@ -59,13 +58,13 @@ class GeneralCornerHolder(Feature):
         self.opening = opening
         self.style = style
 
-    @override
-    def desired_size(self) -> Feature.DesiredSize:
+    def desired_size(self) -> FeatureDesiredSize:
+        """Return min size which includes the wall thickness."""
         size = self.shape.size + Vec2(self.style.thickness, self.style.thickness) * 2
-        return Feature.DesiredSize(size, False)
+        return FeatureDesiredSize(size, False)
 
-    @override
     def render(self, asm: Assembler) -> None:
+        """Render the holder to the `asm`."""
         # dimensions
         w, d = self.style.thickness, self.style.height
         size = self.shape.size

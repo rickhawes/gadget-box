@@ -10,9 +10,8 @@ See Also:
 
 import functools
 import math
-from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Sequence, override
+from typing import Protocol, Sequence, runtime_checkable
 
 import build123d as bd
 
@@ -58,28 +57,16 @@ class Op2:
         return Rc(Vec2(dx, dy), self.pos)
 
 
-class Figure(ABC):
-    """ABC for the 2d shapes that are used to form 3d shapes."""
+@runtime_checkable
+class Figure(Protocol):
+    """Protocol for the 2d shapes that are used to form 3d shapes."""
 
     @property
-    @abstractmethod
     def size(self) -> Vec2:
         """Returns the size of the shape in 2d without any rotation"""
 
-    @abstractmethod
     def sketch(self) -> bd.Sketch:
-        """Draw the outline of the shape according to the `op` ignoring
-        the `op.block` field."""
-
-    def calc_interior(self, inset: Vec2) -> Rc:
-        """Calculate an area that is in the interior of this figure
-        with the specified inset.
-
-        Used to optimize hole fills. Return an empty rect if not easily
-        calculated.
-        """
-        _ = inset
-        return Rc(0, 0)
+        """Draw the outline of the shape."""
 
 
 # endregion
@@ -89,7 +76,7 @@ class Figure(ABC):
 #
 
 
-class CircleFigure(Figure):
+class CircleFigure:
     """A circle figure with a `radius`."""
 
     radius: Mm
@@ -103,19 +90,19 @@ class CircleFigure(Figure):
         self.holes = holes
 
     @property
-    @override
     def size(self) -> Vec2:
+        """Dimensions of the figure."""
         return Vec2(2 * self.radius, 2 * self.radius)
 
-    @override
     def sketch(self) -> bd.Sketch:
+        """Render the figure."""
         sk = bd.Circle(self.radius)
         if self.holes is not None:
             sk = fill_holes(sk, self.size, self.holes)
         return sk
 
 
-class RectangleFigure(Figure):
+class RectangleFigure:
     """A rectangle shape or rounded rectangle shape."""
 
     width: Mm
@@ -148,12 +135,13 @@ class RectangleFigure(Figure):
         self.holes = holes
 
     @property
-    @override
     def size(self) -> Vec2:
+        """Dimensions of the figure."""
         return Vec2(self.width, self.height)
 
-    @override
     def sketch(self) -> bd.Sketch:
+        """Render the figure."""
+
         def complex_corners() -> bd.Sketch:
             cs = self.corners.size
             cw, ch = cs.x, cs.y
@@ -171,7 +159,7 @@ class RectangleFigure(Figure):
                     self.corners.draw(l_bottom @ 1, l_left @ 0, Corners.BOTTOM_LEFT)
                     self.corners.draw(l_left @ 1, l_top @ 0, Corners.TOP_LEFT)
                 _ = bd.make_face()
-            return bd.Sketch(sk.sketch)
+            return bd.Sketch(sk.sketch)  # pyrefly: ignore
 
         # Optimize the square and rounded corners cases
         def solid_fill() -> bd.Sketch:
@@ -196,7 +184,7 @@ class RectangleFigure(Figure):
         return sk
 
 
-class SlotFigure(Figure):
+class SlotFigure:
     """A slot shape."""
 
     width: Mm
@@ -214,19 +202,19 @@ class SlotFigure(Figure):
         self.holes = holes
 
     @property
-    @override
     def size(self) -> Vec2:
+        """Dimensions of the figure."""
         return Vec2(self.width, self.height)
 
-    @override
     def sketch(self) -> bd.Sketch:
+        """Render the figure."""
         sk = bd.SlotOverall(self.width, self.height)
         if self.holes is not None:
             sk = fill_holes(sk, self.size, self.holes)
         return sk
 
 
-class TrapezoidFigure(Figure):
+class TrapezoidFigure:
     """A trapezoid shape with the major width on the bottom and minor on the top."""
 
     width: Mm
@@ -268,12 +256,12 @@ class TrapezoidFigure(Figure):
         self.holes = holes
 
     @property
-    @override
     def size(self) -> Vec2:
+        """Dimensions of the figure."""
         return Vec2(self.width, self.height)
 
-    @override
     def sketch(self) -> bd.Sketch:
+        """Render the figure."""
         sk = bd.Trapezoid(
             self.width,
             self.height,
@@ -312,7 +300,7 @@ class TrapezoidFigure(Figure):
         return math.degrees(math.atan(2 * height / (major_width - minor_width)))
 
 
-class TriangleFigure(Figure):
+class TriangleFigure:
     """A triangle shape, by default it is an iso-triangle"""
 
     width: Mm
@@ -338,12 +326,12 @@ class TriangleFigure(Figure):
         self.holes = holes
 
     @property
-    @override
     def size(self) -> Vec2:
+        """Dimensions of the figure."""
         return Vec2(max(self.width, abs(self.tip_ratio * self.width / 2)), self.height)
 
-    @override
     def sketch(self) -> bd.Sketch:
+        """Render the figure."""
         dx, dy = self.width / 2, self.height / 2
         tip_x = self.tip_ratio * dx
         pts = [(-dx, -dy), (tip_x, dy), (dx, -dy)]
@@ -353,7 +341,7 @@ class TriangleFigure(Figure):
         return sk
 
 
-class PolyLineFigure(Figure):
+class PolyLineFigure:
     """A figure defined by a polyline."""
 
     pts: Sequence[Vec2]
@@ -364,18 +352,18 @@ class PolyLineFigure(Figure):
         self._size = Vec2.to_bound(pts).size
 
     @property
-    @override
     def size(self) -> Vec2:
+        """Dimensions of the figure."""
         return self._size
 
-    @override
     def sketch(self) -> bd.Sketch:
+        """Render the figure."""
         pts = [pt.to_vector() for pt in self.pts]
         sk = bd.make_face(bd.Polyline(pts, close=True))
         return sk
 
 
-class SvgFigure(Figure):
+class SvgFigure:
     """A svg imported figure"""
 
     SVG_SUFFIX: str = ".svg"
@@ -405,7 +393,6 @@ class SvgFigure(Figure):
         center = bbox.center()
         return Rc(bbox.size.X, bbox.size.Y, center.X, center.Y)
 
-    @override
     @property
     def size(self) -> Vec2:
         """
@@ -413,8 +400,8 @@ class SvgFigure(Figure):
         """
         return self.bounds.size
 
-    @override
     def sketch(self) -> bd.Sketch:
+        """Render the figure."""
         return bd.Location((-self.bounds.center.x, -self.bounds.center.y)) * self.shape
 
 
@@ -425,7 +412,7 @@ class SvgFigure(Figure):
 #
 
 
-class CombinedFigure(Figure):
+class CombinedFigure:
     """Combine a set of figures into another figure."""
 
     ops: Sequence[Op2]
@@ -433,13 +420,13 @@ class CombinedFigure(Figure):
     def __init__(self, ops: Sequence[Op2]) -> None:
         self.ops = ops
 
-    @override
     @property
     def size(self) -> Vec2:
+        """Return the dimensions of the figure."""
         return Rc.union(*(op.to_bounds() for op in self.ops)).size
 
-    @override
     def sketch(self) -> bd.Sketch:
+        """Render the figure."""
         sk = bd.Sketch()
         for op in self.ops:
             if op.cut:
@@ -490,7 +477,7 @@ class CutoutFigure(CombinedFigure):
         self.cutout = cutout
 
 
-class OutsetFigure(Figure):
+class OutsetFigure:
     """Create an figure that is a `base` figure that is outset by `amount`"""
 
     base: Figure
@@ -504,22 +491,20 @@ class OutsetFigure(Figure):
         self.base = base
         self.outset = outset
 
-    @override
     @property
     def size(self) -> Vec2:
-        return (
-            self.base.size
-            if self.outset < 0
-            else self.base.size + Vec2(2 * self.outset, 2 * self.outset)
-        )
+        """Return the dimensions of the figure"""
+        if self.outset < 0:
+            return self.base.size
+        return self.base.size + Vec2(2 * self.outset, 2 * self.outset)
 
-    @override
     def sketch(self) -> bd.Sketch:
+        """Render the figure."""
         base = self.base.sketch()
         return bd.Sketch(bd.offset(base, self.outset))
 
 
-class RotatedFigure(Figure):
+class RotatedFigure:
     """Create an figure that is a `base` rotated by `angle`"""
 
     base: Figure
@@ -533,13 +518,13 @@ class RotatedFigure(Figure):
         self.angle = angle
         self._op2 = Op2(base, angle=angle)
 
-    @override
     @property
     def size(self) -> Vec2:
+        """Return the dimensions of the figure."""
         return self._op2.to_bounds().size
 
-    @override
     def sketch(self) -> bd.Sketch:
+        """Render the figure."""
         return self._op2.to_location() * self.base.sketch()
 
 

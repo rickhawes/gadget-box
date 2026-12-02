@@ -9,7 +9,7 @@ from gadget_box import (
     BoxBlock,
     Bx,
     Dir2,
-    Feature,
+    FeatureDesiredSize,
     Rc,
     TestLogger,
     Vec2,
@@ -150,12 +150,10 @@ def test_stack_block() -> None:
     assert s3.origin == Vec3(0, -45, 55)
 
 
-class TestFeature(Feature):
-    @override
-    def desired_size(self) -> Feature.DesiredSize:
-        return Feature.DesiredSize(Vec2(10, 10))
+class TestFeature:
+    def desired_size(self) -> FeatureDesiredSize:
+        return FeatureDesiredSize(Vec2(10, 10))
 
-    @override
     def render(self, asm: Assembler) -> None:
         cutout_asm = asm.make_cutout_sub()
         cutout_asm.place_block(BoxBlock(10, 10, 10))
