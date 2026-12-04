@@ -2,19 +2,14 @@
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import override
+from typing import Protocol
 
 from gadget_box.core import Assembler, AxDir3, CounterSinkBlock, CylinderBlock, Mm, Vec3
 from gadget_box.features import ScrewCountersinkBlock, ScrewInsertBlock
 
 
-@dataclass(frozen=True)
-class LidFastener:
-    """Abstract class that defines a pair of fasteners for a base and lid.
-
-    Note this doesn't use the ABC class because the ABC meta class doesn't mix with
-    an Enum meta class.
-    """
+class LidFastener(Protocol):
+    """Protocol that defines a pair of fasteners for a base and lid."""
 
     @property
     def layout_radius(self) -> Mm:
@@ -23,7 +18,6 @@ class LidFastener:
         Layout space include space for holes and for needed walls around the holes.
         Should be considered a minimum.
         """
-        raise NotImplementedError()
 
     def render_lid(self, asm: Assembler, places: Assembler.Places) -> None:
         """Render the lid hole.
@@ -31,7 +25,6 @@ class LidFastener:
         Lids are assembled to be printed, which has the top of the lid as the bottom
         of the print. The assembler's plate is the lid.
         """
-        raise NotImplementedError()
 
     def render_base(self, asm: Assembler, places: Assembler.Places) -> None:
         """Render the base hole.
@@ -39,50 +32,46 @@ class LidFastener:
         Base are assembled to be printed, which means that assembler's plate is
 
         """
-        raise NotADirectoryError()
 
 
-@dataclass(frozen=True)
-class NoLidFastener(LidFastener):
+class NoLidFastener:
     """No lid"""
 
-    @override
     @property
     def layout_radius(self) -> Mm:
+        """the layout size"""
         return 0
 
-    @override
     def render_lid(self, asm: Assembler, places: Assembler.Places) -> None:
-        pass
+        """Render the lid in passed in places."""
 
-    @override
     def render_base(self, asm: Assembler, places: Assembler.Places) -> None:
-        pass
+        """Render the base in passed in places."""
 
 
 @dataclass(frozen=True)
-class ScrewLidFastner(LidFastener):
+class ScrewLidFastner:
     """The lid has a countersunk flat screw and bottom has screw insert"""
 
     lid: CounterSinkBlock
     base: CylinderBlock
     radius: Mm
 
-    @override
     @property
     def layout_radius(self) -> Mm:
+        """The radius of the screw insert and screw."""
         return self.radius
 
-    @override
     def render_lid(self, asm: Assembler, places: Assembler.Places) -> None:
+        """Render the lid in passed in places."""
         bottom_size = asm.plate_rc.size.to_vec3(0)
         bottom_offset = Assembler.Place(offset=Vec3(0, 0, -asm.plate_depth))
         bottom_bx = asm.place_bx(bottom_size, bottom_offset)
         bottom_asm = asm.make_sub(bottom_bx, z_dir=AxDir3.Z_MINUS)
         bottom_asm.place_block(self.lid, places, cut=True)
 
-    @override
     def render_base(self, asm: Assembler, places: Assembler.Places) -> None:
+        """Render the base in passed in places."""
         asm.place_block(self.base, places, cut=True)
 
 
@@ -99,7 +88,7 @@ class ScrewLidFastners(ScrewLidFastner, Enum):
 
 
 @dataclass(frozen=True)
-class MagnetLidFastner(LidFastener):
+class MagnetLidFastner:
     """The lid fastner uses two magnets."""
 
     diameter: Mm
@@ -107,18 +96,18 @@ class MagnetLidFastner(LidFastener):
     gap: Mm = 0.1
     thickness: Mm = 1.9
 
-    @override
     @property
     def layout_radius(self) -> Mm:
+        """The radius of the magnets."""
         return self.diameter / 2 + self.gap + self.thickness
 
-    @override
     def render_lid(self, asm: Assembler, places: Assembler.Places) -> None:
+        """Render the lid in passed in places."""
         hole = CylinderBlock(self.diameter / 2 + self.gap, self.depth)
         asm.place_block(hole, places, cut=True)
 
-    @override
     def render_base(self, asm: Assembler, places: Assembler.Places) -> None:
+        """Render the base in passed in places."""
         hole = CylinderBlock(self.diameter / 2 + self.gap, self.depth)
         asm.place_block(hole, places, cut=True)
 

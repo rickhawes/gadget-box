@@ -3,23 +3,24 @@
 import gadget_box as gb
 
 # A device box has an interior size, a style and a set of back_features
-size = gb.Vec3(140, 110, gb.AppleTVDims.HEIGHT)
-
+size = gb.Vec3(160, 110, gb.AppleTVDims.HEIGHT)
+tv_holder = gb.AppleTVHolder()
+ps_stand = gb.FourStands(26, 61, gb.StandStyle(gb.ScrewInsertBlock.M2_5X4))
 style = gb.DeviceBoxStyle(fastener=gb.ScrewLidFastners.M3X5_7)
 
 features = gb.PlateDict(
     {
         gb.AxDir3.TOP: gb.FeaturePlate(
-            [[gb.XSpacer(), gb.AppleTVHolder()]],
+            [[ps_stand, tv_holder]],
             layout=gb.GridLayout(place=gb.Dir2.Y_MINUS),
             outset=gb.Vec2(0, 14),
         ),
         gb.AxDir3.BOTTOM: gb.FeaturePlate(
-            [[gb.XSpacer(), gb.AppleTVHolder()]],
+            [[ps_stand, tv_holder]],
             layout=gb.GridLayout(place=gb.Dir2.Y_MINUS),
             outset=gb.Vec2(0, 14),
         ),
-        gb.AxDir3.BACK: gb.FeaturePlate([[gb.CircleCutout(10)]]),
+        gb.AxDir3.BACK: gb.FeaturePlate([[gb.CircleCutout(8)]]),
         gb.AxDir3.RIGHT: gb.FeaturePlate(
             [[gb.Spacer(more_x=True, hole_pattern=gb.HexFill())]]
         ),

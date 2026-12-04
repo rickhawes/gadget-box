@@ -42,6 +42,11 @@ from gadget_box.features.spacer import (
     XSpacer,
     YSpacer,
 )
+from gadget_box.features.stands import (
+    FourStands,
+    PlacedStands,
+    StandStyle,
+)
 from gadget_box.features.through_holes import (
     FourHoles,
     MultipleHoles,
@@ -56,17 +61,20 @@ __all__ = [
     "CornerHolder",
     "Cutout",
     "FourHoles",
+    "FourStands",
     "GeneralCornerHolder",
     "ImportFeature",
     "JetKVM",
     "Keystone",
     "MagnetBlock",
     "MultipleHoles",
+    "PlacedStands",
     "PuckHolder",
     "ScrewCountersinkBlock",
     "ScrewHoleDiameters",
     "ScrewInsertBlock",
     "Spacer",
+    "StandStyle",
     "XSpacer",
     "YSpacer",
     "build_basic_holder",
