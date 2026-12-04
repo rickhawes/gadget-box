@@ -16,6 +16,7 @@ import build123d as bd
 # ------------------------------------------------------------------------------
 # 1D Classes and Enums
 # ------------------------------------------------------------------------------
+# region
 
 Mm: TypeAlias = float | int
 """A millimeter measurement value. Used for all length measurements in the library."""
@@ -33,9 +34,12 @@ class AxDir(IntEnum):
     CENTER = 0
 
 
+# endregion
+
 # ------------------------------------------------------------------------------
 # 2D Classes and Enums
 # ------------------------------------------------------------------------------
+# region
 
 
 class Ax2(Enum):
@@ -475,9 +479,12 @@ class Rc:
         raise NotImplementedError()
 
 
+# endregion
+
 # ------------------------------------------------------------------------------
 # 3D Classes and Enums
 # ------------------------------------------------------------------------------
+# region
 
 
 class Ax3(Enum):
@@ -967,3 +974,6 @@ class Bx:
     def resize(self, amount: Vec3) -> Bx:
         """Resize Bx by the amount. Center is preserved."""
         return Bx(self.size + amount, self.center)
+
+
+# endregion

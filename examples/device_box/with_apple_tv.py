@@ -5,7 +5,7 @@ import gadget_box as gb
 # A device box has an interior size, a style and a set of back_features
 size = gb.Vec3(160, 110, gb.AppleTVDims.HEIGHT)
 tv_holder = gb.AppleTVHolder()
-ps_stand = gb.FourStands(26, 61, gb.StandStyle(gb.ScrewInsertBlock.M2_5X4))
+ps_stand = gb.FourStands(27, 61, gb.StandStyle(gb.ScrewInsertBlock.M2_5X4))
 style = gb.DeviceBoxStyle(fastener=gb.ScrewLidFastners.M3X5_7)
 
 features = gb.PlateDict(

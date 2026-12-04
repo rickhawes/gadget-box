@@ -1,7 +1,64 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="94px" height="94px" viewBox="0 0 94 94" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-    <title>Path</title>
-    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <path d="M15.1612903,0 C6.78794089,0 0,6.78794089 0,15.1612903 L0,78.8387097 C0,87.2120591 6.78794089,94 15.1612903,94 L78.8387097,94 C87.2120591,94 94,87.2120591 94,78.8387097 L94,15.1612903 C94,6.78794089 87.2120591,0 78.8387097,0 L15.1612903,0 Z" id="Path" fill="#979797" fill-rule="nonzero"></path>
-    </g>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="93.260513mm"
+   height="92.942818mm"
+   viewBox="0 0 352.48068 351.27994"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="aptv.svg"
+   inkscape:version="1.4.3 (0d15f75, 2025-12-25)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showguides="false"
+     inkscape:document-units="mm"
+     inkscape:zoom="2.872353"
+     inkscape:cx="176.33626"
+     inkscape:cy="175.63997"
+     inkscape:window-width="2317"
+     inkscape:window-height="1186"
+     inkscape:window-x="0"
+     inkscape:window-y="30"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="svg1" />
+  <title
+     id="title1">-path</title>
+  <g
+     id="Page-1"
+     stroke="none"
+     stroke-width="1"
+     fill="none"
+     fill-rule="evenodd"
+     transform="matrix(1.7983708,0,0,1.7983708,-0.53951124,-1.0790225)">
+    <path
+       d="M 195.7807,43.108705 C 194.89046,19.146556 179.01461,2.603028 155.27502,0.97093111 L 146.44686,0.6 H 50.153142 L 41.324981,0.97093111 C 17.58539,2.603028 1.7095382,19.146556 0.81930356,43.108705 L 0.3,53.123846 v 90.210444 l 0.51930356,10.08933 C 1.7095382,177.38577 17.58539,193.9293 41.324981,195.56139 l 8.828161,0.37093 h 96.293718 l 8.82816,-0.37093 c 23.73959,-1.63209 39.61544,-18.17562 40.50568,-42.13777 L 196.3,143.40848 V 53.123846 Z"
+       id="-path"
+       fill="#000000"
+       fill-rule="nonzero"
+       inkscape:label="atv-path" />
+  </g>
+  <metadata
+     id="metadata1">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:title>-path</dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
 </svg>
