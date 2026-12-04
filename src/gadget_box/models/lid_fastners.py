@@ -5,6 +5,7 @@ from enum import Enum
 from typing import override
 
 from gadget_box.core import Assembler, AxDir3, CounterSinkBlock, CylinderBlock, Mm, Vec3
+from gadget_box.features import ScrewCountersinkBlock, ScrewInsertBlock
 
 
 @dataclass(frozen=True)
@@ -86,20 +87,15 @@ class ScrewLidFastner(LidFastener):
 
 
 class ScrewLidFastners(ScrewLidFastner, Enum):
-    """A set of common LidFastener"""
+    """A set of common screw and screw insert pairs for screw lids."""
 
     # see https:https://www.prusa3d.com/content/wysiwyg/fotky/cnc-k/sizes_chart.png
     # for a list of standard heat-set threaded inserts and their hole dimensions
     #
     # see https://engineersbible.com/countersunk-machine-ansi-metric/
     # for a list of standard countersunk metric screw hole dimensions
-    M3X5_7 = (
-        CounterSinkBlock(
-            hole_diameter=3.2, length=8, top_diameter=6.2, top_length=0.6
-        ),  # M3 Screw
-        CylinderBlock(radius=2.0, height=6.7),  # M3x5.7 heat-set insert
-        5,  # M3 insert min rounded to the nearest
-    )
+    M3X5_7 = (ScrewCountersinkBlock.M3X8, ScrewInsertBlock.M3X5_7, 5)
+    """M3 screw with M3 x 5.7 insert block."""
 
 
 @dataclass(frozen=True)

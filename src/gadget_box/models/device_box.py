@@ -23,7 +23,7 @@ from gadget_box.core import (
     Vec3,
 )
 
-from .fastners import LidFastener, NoLidFastener
+from .lid_fastners import LidFastener, NoLidFastener
 
 
 @dataclass(frozen=True)

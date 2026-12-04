@@ -1,19 +1,8 @@
 """Holes that go through the plate."""
 
-from enum import Enum
 from typing import Sequence
 
 from gadget_box.core import Assembler, CylinderBlock, FeatureDesiredSize, Mm, Vec2
-
-
-class StandardScrewDiameters(float, Enum):
-    """Standard screw hole diameters"""
-
-    M2 = 2.1
-    M3 = 3.1
-    M4 = 4.1
-    M5 = 5.1
-    M6 = 6.1
 
 
 class MultipleHoles:

@@ -19,6 +19,12 @@ from gadget_box.features.cutout import (
     CircleCutout,
     Cutout,
 )
+from gadget_box.features.fasteners import (
+    MagnetBlock,
+    ScrewCountersinkBlock,
+    ScrewHoleDiameters,
+    ScrewInsertBlock,
+)
 from gadget_box.features.import_feature import (
     ImportFeature,
 )
@@ -39,7 +45,6 @@ from gadget_box.features.spacer import (
 from gadget_box.features.through_holes import (
     FourHoles,
     MultipleHoles,
-    StandardScrewDiameters,
 )
 
 __all__ = [
@@ -55,10 +60,13 @@ __all__ = [
     "ImportFeature",
     "JetKVM",
     "Keystone",
+    "MagnetBlock",
     "MultipleHoles",
     "PuckHolder",
+    "ScrewCountersinkBlock",
+    "ScrewHoleDiameters",
+    "ScrewInsertBlock",
     "Spacer",
-    "StandardScrewDiameters",
     "XSpacer",
     "YSpacer",
     "build_basic_holder",

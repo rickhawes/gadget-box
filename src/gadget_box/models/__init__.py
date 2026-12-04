@@ -4,7 +4,7 @@ from gadget_box.models.device_box import (
     DeviceBoxStyle,
     render_device_box,
 )
-from gadget_box.models.fastners import (
+from gadget_box.models.lid_fastners import (
     LidFastener,
     MagnetLidFastner,
     MagnetLidFastners,
