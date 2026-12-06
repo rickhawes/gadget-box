@@ -63,11 +63,23 @@ FeatureList: TypeAlias = Sequence[Sequence[Feature]]
 class Rib:
     """
     Represents a rib (width and depth) on a feature.
-
-    Args:
-        width: A measure of the rib's width.
-        depth: A measure of the rib's depth.
     """
 
     width: Mm
+    """Width/thickness of the rib"""
     depth: Mm
+    """Hieght/depth of the rib above the plate."""
+
+
+# @dataclass(frozen=True)
+# class HolePair:
+#     """
+#     A pair of holes in X or Y axis
+#     """
+
+#     distance: Mm
+#     """Distance between the hole centers."""
+#     radius: Mm
+#     """The radius of the hole"""
+#     axis: Ax2 = Ax2.X
+#     """The axis x or y for the holes."""

@@ -18,6 +18,9 @@ from gadget_box.features.corner_holder import (
 from gadget_box.features.cutout import (
     CircleCutout,
     Cutout,
+    CutoutStyle,
+    RectangleCutout,
+    SlotCutout,
 )
 from gadget_box.features.fasteners import (
     MagnetBlock,
@@ -60,6 +63,7 @@ __all__ = [
     "CircleCutout",
     "CornerHolder",
     "Cutout",
+    "CutoutStyle",
     "FourHoles",
     "FourStands",
     "GeneralCornerHolder",
@@ -70,9 +74,11 @@ __all__ = [
     "MultipleHoles",
     "PlacedStands",
     "PuckHolder",
+    "RectangleCutout",
     "ScrewCountersinkBlock",
     "ScrewHoleDiameters",
     "ScrewInsertBlock",
+    "SlotCutout",
     "Spacer",
     "StandStyle",
     "XSpacer",

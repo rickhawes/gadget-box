@@ -56,11 +56,14 @@ The project directory structure is as follows:
 Vesa panel branch
 
   - [x] Import SVG for AppleTV
-  - [ ] Vesa Panel
   - [x] Remove spacing from the outside of the plate (make it just between sections)
   - [x] More layout adjustments to the panel to fit devices
-  - [ ] Stands
+  - [x] Stands
+  - [ ] Cutout with holes
+  - [ ] Vesa Panel
+  - [ ] Device Box as a feature
   - [ ] More height for holes.
+  - [ ] Unify HolePattern and Rectangle Holes
 
 To make a reasonable library requires:
 

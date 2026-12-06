@@ -4,12 +4,12 @@ Each cutout has a different alignment and padding and shift amount.
 """
 
 from gadget_box import (
-    CircleFigure,
-    Cutout,
+    CircleCutout,
+    CutoutStyle,
     FaceplateStyle,
     FeaturePlate,
-    RectangleFigure,
-    SlotFigure,
+    RectangleCutout,
+    SlotCutout,
     render_rack_faceplate,
 )
 
@@ -19,9 +19,9 @@ plate = render_rack_faceplate(
     plate=FeaturePlate(
         [
             [
-                Cutout(CircleFigure(5.0)),
-                Cutout(RectangleFigure(10.0, 5.0)),
-                Cutout(SlotFigure(10.0, 5.0), rib=FaceplateStyle.STD_RIB),
+                CircleCutout(5.0),
+                RectangleCutout(10.0, 5.0),
+                SlotCutout(10.0, 5.0, CutoutStyle(rib=FaceplateStyle.STD_RIB)),
             ]
         ]
     ),

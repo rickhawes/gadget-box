@@ -11,8 +11,8 @@ style = gb.DeviceBoxStyle(fastener=gb.ScrewLidFastners.M3X5_7)
 features = gb.PlateDict(
     {
         gb.AxDir3.TOP: gb.FeaturePlate(
-            [[ps_stand, tv_holder]],
-            layout=gb.GridLayout(place=gb.Dir2.Y_MINUS),
+            [[gb.XSpacer(), tv_holder]],
+            layout=gb.GridLayout(place=gb.Dir2.Y_PLUS),
             outset=gb.Vec2(0, 14),
         ),
         gb.AxDir3.BOTTOM: gb.FeaturePlate(
