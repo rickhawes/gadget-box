@@ -5,32 +5,28 @@ See Also:
 """
 
 import math
-from abc import ABC, abstractmethod
-from typing import Sequence, override
+from typing import Sequence, override, Protocol
 
 import build123d as bd
 
 from .geometry import Mm, Rc, Vec2
 
 
-class HolePattern(ABC):
+class FillPattern(Protocol):
     """Some figures can support hole patterns"""
 
     @property
-    @abstractmethod
     def inset(self) -> Mm:
         """Return the figure inset used for this pattern"""
 
-    @abstractmethod
     def locations(self, size: Vec2) -> Sequence[bd.Location]:
         """Return the locations of the holes for the given dimensions."""
 
-    @abstractmethod
     def sketch(self) -> bd.Sketch:
         """Sketch a single hole."""
 
 
-class HexFill(HolePattern):
+class HexFill(FillPattern):
     """Hexagonal holes for filling a model's surface."""
 
     spacing: Mm
@@ -41,12 +37,12 @@ class HexFill(HolePattern):
         self.width = width
 
     @property
-    @override
     def inset(self) -> Mm:
+        """Inset amount to avoid contact with the border."""
         return self.spacing
 
-    @override
     def locations(self, size: Vec2) -> Sequence[bd.Location]:
+        """Hole locations"""
         inset = Vec2(self.inset, self.inset)
         cx, cy = (
             math.floor((size - inset).x / (2 * self.spacing)),
@@ -56,12 +52,12 @@ class HexFill(HolePattern):
             bd.HexLocations(self.spacing, cx, cy).locations if cx > 0 and cy > 0 else []
         )
 
-    @override
     def sketch(self) -> bd.Sketch:
+        """Sketch a single hole."""
         return bd.RegularPolygon(self.width - self.spacing, 6)
 
 
-class CircleFill(HolePattern):
+class CircleFill(FillPattern):
     """Circular holes for filling a model's surface."""
 
     spacing: Mm
@@ -72,12 +68,12 @@ class CircleFill(HolePattern):
         self.width = width
 
     @property
-    @override
     def inset(self) -> Mm:
+        """Inset amount to avoid contact with the border."""
         return self.spacing
 
-    @override
     def locations(self, size: Vec2) -> Sequence[bd.Location]:
+        """Hole locations"""
         inset = Vec2(self.inset, self.inset)
         cx, cy = (
             math.floor((size - inset).x / (2 * self.spacing)),
@@ -87,12 +83,12 @@ class CircleFill(HolePattern):
             bd.HexLocations(self.spacing, cx, cy).locations if cx > 0 and cy > 0 else []
         )
 
-    @override
     def sketch(self) -> bd.Sketch:
+        """Sketch a single hole."""
         return bd.Circle(self.spacing - self.width / 2)
 
 
-class SquareFill(HolePattern):
+class SquareFill(FillPattern):
     """Square holes for filling a model's surface."""
 
     spacing: Mm
@@ -103,12 +99,12 @@ class SquareFill(HolePattern):
         self.width = width
 
     @property
-    @override
     def inset(self) -> Mm:
+        """Inset amount to avoid contact with the border."""
         return self.spacing
 
-    @override
     def locations(self, size: Vec2) -> Sequence[bd.Location]:
+        """Hole locations"""
         inset = Vec2(self.inset, self.inset)
         cx, cy = (
             math.floor((size - 2 * inset).x / self.spacing),
@@ -120,24 +116,24 @@ class SquareFill(HolePattern):
             else []
         )
 
-    @override
     def sketch(self) -> bd.Sketch:
+        """Sketch a single hole."""
         return bd.Rectangle(
             width=self.spacing - self.width, height=self.spacing - self.width
         )
 
 
-def fill_holes(
+def fill_with_pattern(
     base: bd.Sketch,
     base_size: Vec2,
-    hole_pattern: HolePattern,
+    fill_pattern: FillPattern,
     interior_rc: Rc | None = None,
 ) -> bd.Sketch:
     """Core algorithm to fill a general outline with a hole pattern.
 
     Args:
         base (bd.Sketch): The base outline to fill in (must be a single closed curve)
-        hole_pattern: The hole pattern to cut into the `base` sketch
+        fill: The hole pattern to cut into the `base` sketch
         interior_rc: An interior area that can be filled without interfering with
             edges. Used for performance.
     """
@@ -149,10 +145,10 @@ def fill_holes(
         )
 
     # seperate the holes that are on the interior
-    inset = hole_pattern.inset
+    inset = fill_pattern.inset
     outline = bd.offset(base, amount=-inset) if inset > 0 else base
-    hole_locs = hole_pattern.locations(base_size)
-    moved_holes = hole_locs * hole_pattern.sketch()
+    hole_locs = fill_pattern.locations(base_size)
+    moved_holes = hole_locs * fill_pattern.sketch()
     inside_holes: list[bd.Sketch] = []
     unknown_holes: list[bd.Sketch] = []
     if interior_rc is not None:

@@ -16,8 +16,8 @@ from typing import Protocol, Sequence, runtime_checkable
 import build123d as bd
 
 from .corners import Corners, RoundedCorners, SquareCorners
+from .fill_patterns import FillPattern, fill_with_pattern
 from .geometry import Ax2, AxDir, Degree, Mm, Rc, Vec2
-from .hole_patterns import HolePattern, fill_holes
 from .print_dims import E
 from .resources import ResourcePath
 
@@ -81,7 +81,7 @@ class CircleFigure:
 
     radius: Mm
 
-    def __init__(self, radius: Mm, holes: HolePattern | None = None) -> None:
+    def __init__(self, radius: Mm, holes: FillPattern | None = None) -> None:
         """
         Args:
             radius (Mm): The radius of the circle.
@@ -98,7 +98,7 @@ class CircleFigure:
         """Render the figure."""
         sk = bd.Circle(self.radius)
         if self.holes is not None:
-            sk = fill_holes(sk, self.size, self.holes)
+            sk = fill_with_pattern(sk, self.size, self.holes)
         return sk
 
 
@@ -108,14 +108,14 @@ class RectangleFigure:
     width: Mm
     height: Mm
     corners: Corners
-    holes: HolePattern | None
+    holes: FillPattern | None
 
     def __init__(
         self,
         width: Mm,
         height: Mm,
         corners: Mm | Corners | None = None,
-        holes: HolePattern | None = None,
+        holes: FillPattern | None = None,
     ) -> None:
         """
         Args:
@@ -180,7 +180,7 @@ class RectangleFigure:
             interior_size = self.size - (
                 self.corners.size if self.corners is not None else Vec2(0, 0)
             )
-            sk = fill_holes(sk, self.size, self.holes, Rc(interior_size))
+            sk = fill_with_pattern(sk, self.size, self.holes, Rc(interior_size))
         return sk
 
 
@@ -189,9 +189,9 @@ class SlotFigure:
 
     width: Mm
     height: Mm
-    holes: HolePattern | None
+    holes: FillPattern | None
 
-    def __init__(self, width: Mm, height: Mm, holes: HolePattern | None = None) -> None:
+    def __init__(self, width: Mm, height: Mm, holes: FillPattern | None = None) -> None:
         """
         Args:
             width (Mm): The width of the slot.
@@ -210,7 +210,7 @@ class SlotFigure:
         """Render the figure."""
         sk = bd.SlotOverall(self.width, self.height)
         if self.holes is not None:
-            sk = fill_holes(sk, self.size, self.holes)
+            sk = fill_with_pattern(sk, self.size, self.holes)
         return sk
 
 
@@ -222,7 +222,7 @@ class TrapezoidFigure:
     angle1: float
     angle2: float | None = None
     minor_width: Mm | None = None
-    holes: HolePattern | None
+    holes: FillPattern | None
 
     def __init__(
         self,
@@ -230,7 +230,7 @@ class TrapezoidFigure:
         height: Mm,
         angle1: float | None = 90,
         angle2: float | None = None,
-        holes: HolePattern | None = None,
+        holes: FillPattern | None = None,
     ) -> None:
         """
         A trapezoid shape with the major width on the bottom and minor on the top.
@@ -269,7 +269,7 @@ class TrapezoidFigure:
             right_side_angle=self.angle2,
         )
         if self.holes is not None:
-            sk = fill_holes(sk, self.size, self.holes)
+            sk = fill_with_pattern(sk, self.size, self.holes)
         return sk
 
     @staticmethod
@@ -306,14 +306,14 @@ class TriangleFigure:
     width: Mm
     height: Mm
     tip_ratio: float
-    holes: HolePattern | None
+    holes: FillPattern | None
 
     def __init__(
         self,
         width: Mm,
         height: Mm,
         tip_ratio: float = 0.0,
-        holes: HolePattern | None = None,
+        holes: FillPattern | None = None,
     ) -> None:
         """
         Args:
@@ -337,7 +337,7 @@ class TriangleFigure:
         pts = [(-dx, -dy), (tip_x, dy), (dx, -dy)]
         sk = bd.make_face(bd.Polyline(pts, close=True))
         if self.holes is not None:
-            sk = fill_holes(sk, self.size, self.holes)
+            sk = fill_with_pattern(sk, self.size, self.holes)
         return sk
 
 

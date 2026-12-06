@@ -17,8 +17,8 @@ import build123d as bd
 
 from .corners import Corners
 from .figures import Figure, RectangleFigure, RingFigure
+from .fill_patterns import FillPattern
 from .geometry import Degree, Mm, Vec2, Vec3
-from .hole_patterns import HolePattern
 from .piece import Piece
 from .resources import ResourcePath
 
@@ -90,7 +90,7 @@ class HolePatternBlock:
     width: Mm
     height: Mm
     depth: Mm
-    hole_pattern: HolePattern
+    fill: FillPattern
 
     @property
     def size(self) -> Vec3:
@@ -99,9 +99,9 @@ class HolePatternBlock:
 
     def render(self, cut: bool = False) -> Piece:
         """Render the block as a Piece."""
-        single_hole = bd.extrude(self.hole_pattern.sketch(), self.depth)
+        single_hole = bd.extrude(self.fill.sketch(), self.depth)
         holes = bd.Part(
-            self.hole_pattern.locations(Vec2(self.width, self.height)) * single_hole
+            self.fill.locations(Vec2(self.width, self.height)) * single_hole
         )
         return Piece(bd.Location((0, 0, -self.depth / 2)) * holes, cut)
 
@@ -239,7 +239,7 @@ class PlateBlock(ExtrudedBlock):
         height: Mm,
         depth: Mm,
         corners: Mm | Corners | None = None,
-        holes: HolePattern | None = None,
+        holes: FillPattern | None = None,
     ) -> None:
         super().__init__(RectangleFigure(width, height, corners, holes), depth)
 

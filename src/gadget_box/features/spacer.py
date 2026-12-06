@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from gadget_box.core import (
     Assembler,
     FeatureDesiredSize,
-    HolePattern,
+    FillPattern,
     HolePatternBlock,
     Mm,
     Vec2,
@@ -27,7 +27,7 @@ class Spacer:
     height: Mm = 0
     more_x: bool = False
     more_y: bool = False
-    hole_pattern: HolePattern | None = None
+    fill: FillPattern | None = None
 
     def desired_size(self) -> FeatureDesiredSize:
         """Return the desired size of the spacer."""
@@ -37,9 +37,9 @@ class Spacer:
 
     def render(self, asm: Assembler) -> None:
         """Render the spacer to the `asm`."""
-        if self.hole_pattern is not None:
+        if self.fill is not None:
             size = asm.plate_bx.size
-            block = HolePatternBlock(size.x, size.y, size.z, self.hole_pattern)
+            block = HolePatternBlock(size.x, size.y, size.z, self.fill)
             asm.place_block(block, cut=True)
 
 

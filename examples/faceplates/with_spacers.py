@@ -8,7 +8,7 @@ plate = gb.render_rack_faceplate(
         [
             [
                 gb.XSpacer(),
-                gb.Spacer(more_x=True, hole_pattern=gb.HexFill()),
+                gb.Spacer(more_x=True, fill=gb.HexFill()),
             ]
         ]
     ),

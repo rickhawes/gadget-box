@@ -21,12 +21,8 @@ features = gb.PlateDict(
             outset=gb.Vec2(0, 14),
         ),
         gb.AxDir3.BACK: gb.FeaturePlate([[gb.CircleCutout(8)]]),
-        gb.AxDir3.RIGHT: gb.FeaturePlate(
-            [[gb.Spacer(more_x=True, hole_pattern=gb.HexFill())]]
-        ),
-        gb.AxDir3.LEFT: gb.FeaturePlate(
-            [[gb.Spacer(more_x=True, hole_pattern=gb.HexFill())]]
-        ),
+        gb.AxDir3.RIGHT: gb.FeaturePlate([[gb.Spacer(more_x=True, fill=gb.HexFill())]]),
+        gb.AxDir3.LEFT: gb.FeaturePlate([[gb.Spacer(more_x=True, fill=gb.HexFill())]]),
     }
 )
 

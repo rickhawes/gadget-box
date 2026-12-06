@@ -14,9 +14,9 @@ from gadget_box.core import (
     Dir2,
     ExtrudedBlock,
     FeaturePlate,
+    FillPattern,
     GridLayout,
     HexFill,
-    HolePattern,
     Mm,
     PlateBlock,
     Rc,
@@ -72,7 +72,7 @@ class ShelfStyle:
 
         thickness: Mm = 3.0
         """Thickness of the wall of the rack shelf."""
-        hole_pattern: HolePattern | None = HexFill()
+        fill: FillPattern | None = HexFill()
 
     face: Face = Face()
     """Style elements for the face of the shelf."""
@@ -145,7 +145,7 @@ def render_rack_shelf(
             wall_size.x / 2,
             wall_size.y,
             corners=SquareCorners(wall_size.z),
-            holes=style.wall.hole_pattern,
+            holes=style.wall.fill,
         )
         wall_figure = AlignedFigure(
             [wall_back, wall_trap, wall_holes], Ax2.X, AxDir.MINUS

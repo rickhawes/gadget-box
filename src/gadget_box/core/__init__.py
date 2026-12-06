@@ -48,6 +48,13 @@ from gadget_box.core.figures import (
     TrapezoidFigure,
     TriangleFigure,
 )
+from gadget_box.core.fill_patterns import (
+    CircleFill,
+    FillPattern,
+    HexFill,
+    SquareFill,
+    fill_with_pattern,
+)
 from gadget_box.core.geometry import (
     Ax2,
     Ax3,
@@ -62,13 +69,6 @@ from gadget_box.core.geometry import (
     Rc,
     Vec2,
     Vec3,
-)
-from gadget_box.core.hole_patterns import (
-    CircleFill,
-    HexFill,
-    HolePattern,
-    SquareFill,
-    fill_holes,
 )
 from gadget_box.core.layouts import (
     FeatureLayout,
@@ -137,9 +137,9 @@ __all__ = [
     "FeaturePlate",
     "Figure",
     "FilePath",
+    "FillPattern",
     "GridLayout",
     "HexFill",
-    "HolePattern",
     "HolePatternBlock",
     "ImportBlock",
     "InsetCorners",
@@ -178,7 +178,7 @@ __all__ = [
     "Vec3",
     "XRayShow",
     "feature_xray",
-    "fill_holes",
+    "fill_with_pattern",
     "show_multiple",
 ]
 # </AUTOGEN_INIT>

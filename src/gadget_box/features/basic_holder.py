@@ -7,8 +7,8 @@ from gadget_box.core import (
     AxDir3,
     CutoutFigure,
     ExtrudedBlock,
+    FillPattern,
     HexFill,
-    HolePattern,
     InsetCorners,
     Mm,
     PlateBlock,
@@ -32,7 +32,7 @@ class BasicHolderStyle:
     """The wall's thickness."""
     corner_edge: Mm = 1.0
     """The corner's solid part"""
-    holes: HolePattern | None = HexFill()
+    fill: FillPattern | None = HexFill()
     """The hole pattern for the wall"""
 
 
@@ -64,5 +64,5 @@ def build_basic_holder(
     device_bx = asm.place_bx(size=device_size)
     for side in [AxDir3.X_PLUS, AxDir3.X_MINUS, AxDir3.Y_PLUS, AxDir3.Y_MINUS]:
         size = device_bx.side_size(side) - Vec2(2 * dc, 0)
-        block = PlateBlock(size.x, size.y, w, holes=style.holes)
+        block = PlateBlock(size.x, size.y, w, holes=style.fill)
         asm.make_sub(device_bx, side).place_block(block)
