@@ -20,7 +20,7 @@ from .basic_holder import BasicHolderStyle, build_basic_holder
 
 
 class PuckHolder:
-    """A holder for a puck-shaped device on a faceplate.
+    """A feature for a holder for a puck-shaped device on a faceplate.
 
     Puck holders are used to hold many different types of
     puck-shaped devices in a electronic rack. This feature is

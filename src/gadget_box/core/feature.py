@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import Protocol, Sequence, TypeAlias, runtime_checkable
 
 from .assembler import Assembler
-from .geometry import Mm, Vec2
+from .geometry import Vec2
 
 
 @dataclass(frozen=True)
@@ -57,29 +57,3 @@ class Feature(Protocol):
 
 FeatureList: TypeAlias = Sequence[Sequence[Feature]]
 """A row-column sequence of features."""
-
-
-@dataclass(frozen=True)
-class Rib:
-    """
-    Represents a rib (width and depth) on a feature.
-    """
-
-    width: Mm
-    """Width/thickness of the rib"""
-    depth: Mm
-    """Hieght/depth of the rib above the plate."""
-
-
-# @dataclass(frozen=True)
-# class HolePair:
-#     """
-#     A pair of holes in X or Y axis
-#     """
-
-#     distance: Mm
-#     """Distance between the hole centers."""
-#     radius: Mm
-#     """The radius of the hole"""
-#     axis: Ax2 = Ax2.X
-#     """The axis x or y for the holes."""

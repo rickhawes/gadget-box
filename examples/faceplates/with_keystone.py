@@ -6,7 +6,7 @@ from gadget_box import FaceplateStyle, FeaturePlate, Keystone, render_rack_facep
 # A 1u faceplace with ribs and one row with 3 network keystone cutouts.
 plate = render_rack_faceplate(
     rack_units=1.0,
-    style=FaceplateStyle(rib=FaceplateStyle.STD_RIB),
+    style=FaceplateStyle.WITH_RIB,
     plate=FeaturePlate([[Keystone()] * 3]),
 )
 

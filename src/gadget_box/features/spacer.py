@@ -14,7 +14,7 @@ from gadget_box.core import (
 
 @dataclass
 class Spacer:
-    """A spacer fills space to help with the layout of a plate.
+    """A spacer feature fills space to help with the layout of a plate.
 
     A spacer can have specific minimum size through the `height`
     and `width` and be made expandable through`more_x` and

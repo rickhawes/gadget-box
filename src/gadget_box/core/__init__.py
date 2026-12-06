@@ -29,7 +29,6 @@ from gadget_box.core.feature import (
     Feature,
     FeatureDesiredSize,
     FeatureList,
-    Rib,
 )
 from gadget_box.core.figures import (
     AlignedFigure,
@@ -156,7 +155,6 @@ __all__ = [
     "RectangleFigure",
     "Rendering",
     "ResourcePath",
-    "Rib",
     "RingFigure",
     "RotatedFigure",
     "RoundedCorners",

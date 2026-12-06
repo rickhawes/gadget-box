@@ -40,6 +40,9 @@ from gadget_box.features.keystone import (
 from gadget_box.features.puck_holder import (
     PuckHolder,
 )
+from gadget_box.features.rib import (
+    Rib,
+)
 from gadget_box.features.spacer import (
     Spacer,
     XSpacer,
@@ -75,6 +78,7 @@ __all__ = [
     "PlacedStands",
     "PuckHolder",
     "RectangleCutout",
+    "Rib",
     "ScrewCountersinkBlock",
     "ScrewHoleDiameters",
     "ScrewInsertBlock",

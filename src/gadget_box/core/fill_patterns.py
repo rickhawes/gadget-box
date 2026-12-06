@@ -5,7 +5,7 @@ See Also:
 """
 
 import math
-from typing import Sequence, override, Protocol
+from typing import Protocol, Sequence
 
 import build123d as bd
 

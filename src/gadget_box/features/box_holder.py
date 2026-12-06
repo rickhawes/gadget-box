@@ -11,13 +11,13 @@ from gadget_box.core import (
     OutsetFigure,
     PlateBlock,
     RectangleFigure,
-    Rib,
     StackBlock,
     Vec2,
     Vec3,
 )
 
 from .basic_holder import BasicHolderStyle, build_basic_holder
+from .rib import Rib
 
 
 class BoxHolder:

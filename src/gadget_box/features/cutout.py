@@ -10,11 +10,12 @@ from gadget_box.core import (
     Figure,
     Mm,
     RectangleFigure,
-    Rib,
     SlotFigure,
     TubeBlock,
     Vec2,
 )
+
+from .rib import Rib
 
 
 @dataclass(frozen=True)
@@ -34,6 +35,12 @@ class Cutout:
     """Figure to use"""
     style: CutoutStyle
     """Style for the extra stuff around the cutout"""
+
+    NO_RIB = CutoutStyle(rib=None)
+    """Cutout style with no rib"""
+
+    WITH_RIB = CutoutStyle(rib=Rib.STD)
+    """Cutout style with a standard sized rib."""
 
     def __init__(self, shape: Figure, style: CutoutStyle = CutoutStyle()) -> None:
         """

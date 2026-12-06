@@ -13,12 +13,12 @@ from gadget_box.core import (
     PlateBlock,
     Rc,
     Rendering,
-    Rib,
     RowLayout,
     TrapezoidFigure,
     Vec2,
     Vec3,
 )
+from gadget_box.features import Rib
 
 from .rack_dims import RackDims, ShelfTabDims
 from .rack_holes import RackHolePattern
@@ -49,9 +49,8 @@ class FaceplateStyle:
     """The rib size that the faceplate uses."""
 
 
-FaceplateStyle.STD_RIB = Rib(2.0, 1.0)
 FaceplateStyle.PLAIN = FaceplateStyle()
-FaceplateStyle.WITH_RIB = FaceplateStyle(rib=FaceplateStyle.STD_RIB)
+FaceplateStyle.WITH_RIB = FaceplateStyle(rib=Rib.STD)
 
 
 def render_rack_faceplate(

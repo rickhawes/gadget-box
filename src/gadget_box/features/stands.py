@@ -21,7 +21,7 @@ class StandStyle:
 
 
 class PlacedStands:
-    """Multple stands and specific points."""
+    """A feature Multple stands and specific points."""
 
     _pattern: list[Vec2]
     """The locations of the stand relative to the center"""
@@ -59,7 +59,7 @@ class PlacedStands:
 
 
 class FourStands(PlacedStands):
-    """4 stands at the corners of a rectangle."""
+    """A feature with 4 stands at the corners of a rectangle."""
 
     def __init__(
         self,

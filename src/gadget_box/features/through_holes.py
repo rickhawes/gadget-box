@@ -6,7 +6,7 @@ from gadget_box.core import Assembler, CylinderBlock, FeatureDesiredSize, Mm, Ve
 
 
 class MultipleHoles:
-    """Multple through holes"""
+    """A feature with multiple through holes"""
 
     _pattern: list[Vec2]
     """The locations of the holes relative to the center"""
@@ -35,7 +35,7 @@ class MultipleHoles:
 
 
 class FourHoles(MultipleHoles):
-    """4 holes at the corners of a rectangle."""
+    """A feature with 4 holes at the corners of a rectangle."""
 
     def __init__(self, width: Mm, height: Mm, hole_diameter: Mm) -> None:
         """
