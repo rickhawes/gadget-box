@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from gadget_box.core import (
     Assembler,
+    Feature,
     FeatureDesiredSize,
     FillPattern,
     HolePatternBlock,
@@ -55,3 +56,17 @@ class YSpacer(Spacer):
 
     def __init__(self, height: Mm = 0):
         super().__init__(height, more_y=True)
+
+
+@dataclass
+class EqualSpacer:
+    """A spacer that matches the enclosed features desired size."""
+
+    feature: Feature
+
+    def desired_size(self) -> FeatureDesiredSize:
+        """Return the desired size of the spacer."""
+        return self.feature.desired_size()
+
+    def render(self, asm: Assembler) -> None:
+        """Render the spacer to the `asm`."""

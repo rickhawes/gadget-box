@@ -20,6 +20,21 @@ class ScrewHoleDiameters(float, Enum):
     """Hole for a M6 screw."""
 
 
+class ScrewHoleBlock(CylinderBlock, Enum):
+    """Holes for a screws of specific lenghths."""
+
+    M2X10 = (2.1, 10)
+    """Hole for a M2x8 screw."""
+    M3X10 = (3.1, 10)
+    """Hole for a M2x8 screw."""
+    M4X10 = (4.1, 10)
+    """Hole for a M4x10 screw."""
+    M5X10 = (5.1, 10)
+    """Hole for a M5x10 screw."""
+    M6X10 = (6.1, 10)
+    """Hole for a M6x10 screw."""
+
+
 class MagnetBlock(CylinderBlock, Enum):
     """A set of fasteners using common lid sizes"""
 

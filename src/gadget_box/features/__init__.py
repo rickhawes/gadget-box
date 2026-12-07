@@ -1,5 +1,8 @@
 # pylint: disable=missing-module-docstring, duplicate-code
 # <AUTOGEN_INIT>
+from gadget_box.features.adorn_holes import (
+    AdornHoles,
+)
 from gadget_box.features.apple_tv import (
     AppleTVDims,
     AppleTVHolder,
@@ -25,6 +28,7 @@ from gadget_box.features.cutout import (
 from gadget_box.features.fasteners import (
     MagnetBlock,
     ScrewCountersinkBlock,
+    ScrewHoleBlock,
     ScrewHoleDiameters,
     ScrewInsertBlock,
 )
@@ -44,6 +48,7 @@ from gadget_box.features.rib import (
     Rib,
 )
 from gadget_box.features.spacer import (
+    EqualSpacer,
     Spacer,
     XSpacer,
     YSpacer,
@@ -53,12 +58,9 @@ from gadget_box.features.stands import (
     PlacedStands,
     StandStyle,
 )
-from gadget_box.features.through_holes import (
-    FourHoles,
-    MultipleHoles,
-)
 
 __all__ = [
+    "AdornHoles",
     "AppleTVDims",
     "AppleTVHolder",
     "BasicHolderStyle",
@@ -67,19 +69,19 @@ __all__ = [
     "CornerHolder",
     "Cutout",
     "CutoutStyle",
-    "FourHoles",
+    "EqualSpacer",
     "FourStands",
     "GeneralCornerHolder",
     "ImportFeature",
     "JetKVM",
     "Keystone",
     "MagnetBlock",
-    "MultipleHoles",
     "PlacedStands",
     "PuckHolder",
     "RectangleCutout",
     "Rib",
     "ScrewCountersinkBlock",
+    "ScrewHoleBlock",
     "ScrewHoleDiameters",
     "ScrewInsertBlock",
     "SlotCutout",

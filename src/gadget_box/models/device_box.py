@@ -117,7 +117,7 @@ def _assemble_box(
 
     def add_base_features(base_asm: Assembler) -> None:
         if AxDir3.BOTTOM in plates:
-            plate = plates[AxDir3.TOP]
+            plate = plates[AxDir3.BOTTOM]
             area = Rc(interior_size.to_2d(), base_asm.plate_rc.center)
             plate.render_features(base_asm, GridLayout(), area)
 
