@@ -20,26 +20,21 @@ slot = gb.SlotCutout(25, 10)
 vents = gb.Spacer(more_x=True, fill=gb.HexFill())
 even_layout = gb.RowLayout(equal_widths=True)
 
-# place features 
-features = gb.PlateDict(
-    {
-        # lid
-        gb.AxDir3.TOP: gb.FeaturePlate(
-            [[tv_holder, ps_stand_spacer]],
-            layout=gb.GridLayout(place=gb.Dir2.Y_MINUS),
-            outset=gb.Vec2(0, 10),
-        ),
-        gb.AxDir3.BOTTOM: gb.FeaturePlate(
-            [[ps_stand, tv_holder]],
-            layout=gb.GridLayout(place=gb.Dir2.Y_MINUS),
-            outset=gb.Vec2(0, 10),
-        ),
-        gb.AxDir3.BACK: gb.FeaturePlate(
-            [[power, slot, gb.XSpacer()]], layout=even_layout
-        ),
-        gb.AxDir3.RIGHT: gb.FeaturePlate([[vents]]),
-        gb.AxDir3.LEFT: gb.FeaturePlate([[vents]]),
-    }
+# place features
+features = gb.DeviceBoxPlates(
+    lid=gb.FeaturePlate(
+        [[tv_holder, ps_stand_spacer]],
+        layout=gb.GridLayout(place=gb.Dir2.Y_MINUS),
+        outset=gb.Vec2(0, 10),
+    ),
+    base=gb.FeaturePlate(
+        [[ps_stand, tv_holder]],
+        layout=gb.GridLayout(place=gb.Dir2.Y_MINUS),
+        outset=gb.Vec2(0, 10),
+    ),
+    back=gb.FeaturePlate([[power, slot, gb.XSpacer()]], layout=even_layout),
+    right=gb.FeaturePlate([[vents]]),
+    left=gb.FeaturePlate([[vents]]),
 )
 
 box, lid = gb.render_device_box(size, features, style)

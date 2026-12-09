@@ -7,14 +7,13 @@ See Also:
 """
 
 from abc import ABC, abstractmethod
-from collections import UserDict
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import override
 
 from .assembler import Assembler
 from .feature import Feature, FeatureList
-from .geometry import AxDir3, Dir2, Mm, Rc, Vec2
+from .geometry import Dir2, Mm, Rc, Vec2
 from .print_dims import E
 from .row_column_collection import RowColumnCollection
 
@@ -136,30 +135,6 @@ class FeaturePlate:
         )
         layout = self.layout if self.layout is not None else default_layout
         layout.render_features(self.features, asm, outset_area)
-
-
-class PlateDict(UserDict[AxDir3, FeaturePlate]):
-    """A dictionary of sides and plates."""
-
-    def render_features(
-        self,
-        side: AxDir3,
-        asm: Assembler,
-        default_layout: FeatureLayout,
-        area: Rc | None = None,
-    ) -> None:
-        """Render is a side plate.
-
-        Args:
-            side: The side to render.
-            asm: The assembler to use.
-            default_layout: The default layout to use if no layout is specified.
-            area: The area to render or use the size
-
-        """
-        plate = self[side]
-        if plate is not None:
-            plate.render_features(asm, default_layout, area)
 
 
 @dataclass(frozen=True)

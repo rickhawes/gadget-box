@@ -7,17 +7,11 @@ size = gb.Vec3(140, 100, 31)
 
 style = gb.DeviceBoxStyle(fastener=gb.ScrewLidFastners.M3X5_7)
 
-features = gb.PlateDict(
-    {
-        gb.AxDir3.RIGHT: gb.FeaturePlate([[gb.Spacer(more_x=True, fill=gb.HexFill())]]),
-        gb.AxDir3.LEFT: gb.FeaturePlate([[gb.Spacer(more_x=True, fill=gb.HexFill())]]),
-        gb.AxDir3.TOP: gb.FeaturePlate(
-            [[gb.XSpacer(), gb.CornerHolder(93.24, 93.24, 16)]]
-        ),
-        gb.AxDir3.BOTTOM: gb.FeaturePlate(
-            [[gb.XSpacer(), gb.CornerHolder(93.24, 93.24, 16)]]
-        ),
-    }
+features = gb.DeviceBoxPlates(
+    right=gb.FeaturePlate([[gb.Spacer(more_x=True, fill=gb.HexFill())]]),
+    left=gb.FeaturePlate([[gb.Spacer(more_x=True, fill=gb.HexFill())]]),
+    lid=gb.FeaturePlate([[gb.XSpacer(), gb.CornerHolder(93.24, 93.24, 16)]]),
+    base=gb.FeaturePlate([[gb.XSpacer(), gb.CornerHolder(93.24, 93.24, 16)]]),
 )
 box, lid = gb.render_device_box(size, features, style)
 gb.show_multiple([box, lid])

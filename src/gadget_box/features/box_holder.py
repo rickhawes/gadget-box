@@ -1,4 +1,4 @@
-"""A holder for a box on a faceplate."""
+"""A holder for a box on a faceplate or other plate."""
 
 from dataclasses import dataclass
 
@@ -21,7 +21,7 @@ from .rib import Rib
 
 
 class BoxHolder:
-    """A holder for a box-shaped device on a faceplate.
+    """A holder for a box-shaped device.
 
     Box holders are used to hold many different types of box-shaped
     devices in an electronic rack. This feature is commonly used in

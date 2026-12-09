@@ -47,7 +47,6 @@ from gadget_box.core import (
     OutsetFigure,
     Piece,
     PlateBlock,
-    PlateDict,
     PolyLineFigure,
     Rc,
     RectangleFigure,
@@ -109,6 +108,7 @@ from gadget_box.features import (
     build_basic_holder,
 )
 from gadget_box.models import (
+    DeviceBoxPlates,
     DeviceBoxStyle,
     FaceplateStyle,
     LidFastener,
@@ -162,6 +162,7 @@ __all__ = [
     "CutoutStyle",
     "CylinderBlock",
     "Degree",
+    "DeviceBoxPlates",
     "DeviceBoxStyle",
     "Dir2",
     "Dir3",
@@ -200,7 +201,6 @@ __all__ = [
     "Piece",
     "PlacedStands",
     "PlateBlock",
-    "PlateDict",
     "PolyLineFigure",
     "PuckHolder",
     "RackDims",

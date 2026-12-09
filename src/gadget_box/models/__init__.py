@@ -1,6 +1,7 @@
 # pylint: disable=missing-module-docstring, duplicate-code
 # <AUTOGEN_INIT>
 from gadget_box.models.device_box import (
+    DeviceBoxPlates,
     DeviceBoxStyle,
     render_device_box,
 )
@@ -34,6 +35,7 @@ from gadget_box.models.rack_shelf import (
 )
 
 __all__ = [
+    "DeviceBoxPlates",
     "DeviceBoxStyle",
     "FaceplateStyle",
     "LidFastener",

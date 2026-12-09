@@ -10,10 +10,10 @@ from gadget_box.core import (
     Bx,
     CutoutFigure,
     ExtrudedBlock,
+    FeaturePlate,
     Figure,
     GridLayout,
     Mm,
-    PlateDict,
     Rc,
     RectangleFigure,
     Rendering,
@@ -65,9 +65,43 @@ class DeviceBoxStyle:
     """Magnet parameters for lid and corners."""
 
 
+@dataclass(frozen=True)
+class DeviceBoxPlates:
+    """The set of plates for the device box."""
+
+    base: FeaturePlate | None = None
+    """The base feature plate."""
+    lid: FeaturePlate | None = None
+    """The lid feature plate."""
+    right: FeaturePlate | None = None
+    """The right (x+) wall feature plate."""
+    left: FeaturePlate | None = None
+    """The left (x-) wall feature plate."""
+    back: FeaturePlate | None = None
+    """The back wall feature plate."""
+    front: FeaturePlate | None = None
+    """The front wall feature plate."""
+
+    def by_dir(self, axdir: AxDir3) -> FeaturePlate | None:
+        """Return the feature plate associated with a direction."""
+        match axdir:
+            case AxDir3.TOP:
+                return self.lid
+            case AxDir3.BOTTOM:
+                return self.base
+            case AxDir3.LEFT:
+                return self.left
+            case AxDir3.RIGHT:
+                return self.right
+            case AxDir3.FRONT:
+                return self.front
+            case AxDir3.BACK:
+                return self.back
+
+
 def render_device_box(
     interior_size: Vec3,
-    plates: PlateDict | None = None,
+    plates: DeviceBoxPlates = DeviceBoxPlates(),
     style: DeviceBoxStyle = DeviceBoxStyle(),
 ) -> tuple[Rendering, Rendering]:
     """Assemble a basic device box with a base and a lid.
@@ -79,15 +113,13 @@ def render_device_box(
         plates: The feature plate for each side. Optional.
         style (DeviceBoxStyle): All the information about box
     """
-    if plates is None:
-        plates = PlateDict()
     box_asm = _assemble_box(interior_size, plates, style)
     lid_asm = _assemble_lid(interior_size, plates, style)
     return box_asm.render(label="box"), lid_asm.render(label="lid")
 
 
 def _assemble_lid(
-    interior_size: Vec3, plates: PlateDict, style: DeviceBoxStyle
+    interior_size: Vec3, plates: DeviceBoxPlates, style: DeviceBoxStyle
 ) -> Assembler:
     """Create an assembler for the lid."""
     _, _, outer_outline = _common_figures(interior_size, style)
@@ -102,24 +134,22 @@ def _assemble_lid(
     style.fastener.render_lid(asm, _fastener_places(interior_size, style))
     asm.place_block(lip_block)
     # add features if present
-    if AxDir3.TOP in plates:
-        plate = plates[AxDir3.TOP]
+    if plates.lid is not None:
         area = Rc(interior_size.to_2d(), asm.plate_rc.center)
-        plate.render_features(asm, GridLayout(), area)
+        plates.lid.render_features(asm, GridLayout(), area)
 
     return asm
 
 
 def _assemble_box(
-    interior_size: Vec3, plates: PlateDict, style: DeviceBoxStyle
+    interior_size: Vec3, plates: DeviceBoxPlates, style: DeviceBoxStyle
 ) -> Assembler:
     """Create an assembler for the base with a lip for the lid"""
 
     def add_base_features(base_asm: Assembler) -> None:
-        if AxDir3.BOTTOM in plates:
-            plate = plates[AxDir3.BOTTOM]
+        if plates.base is not None:
             area = Rc(interior_size.to_2d(), base_asm.plate_rc.center)
-            plate.render_features(base_asm, GridLayout(), area)
+            plates.base.render_features(base_asm, GridLayout(), area)
 
     # add walls
     def add_walls(base_asm: Assembler) -> None:
@@ -143,7 +173,7 @@ def _assemble_box(
         base_size = base_asm.plate_bx.size
         walls_bx = Bx(base_size.x, base_size.y, dz, 0, 0, dz / 2)
         for wall_dir in [AxDir3.LEFT, AxDir3.RIGHT, AxDir3.FRONT, AxDir3.BACK]:
-            if wall_dir in plates:
+            if (plate := plates.by_dir(wall_dir)) is not None:
                 wall_bx = walls_bx.side_bx(wall_dir, depth=style.wall.thickness)
                 inset_wall_bx = _resize_bx_along_axis(
                     wall_bx,
@@ -151,7 +181,6 @@ def _assemble_box(
                     wall_dir.to_ax3(),
                 )
                 wall_asm = base_asm.make_sub(inset_wall_bx, wall_dir.to_opposite())
-                plate = plates[wall_dir]
                 plate.render_features(wall_asm, GridLayout())
 
     inner_outline, lip_outline, outer_outline = _common_figures(interior_size, style)

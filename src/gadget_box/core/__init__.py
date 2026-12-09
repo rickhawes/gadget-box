@@ -74,7 +74,6 @@ from gadget_box.core.layouts import (
     FeaturePlate,
     GridLayout,
     MeasuredRowsColumns,
-    PlateDict,
     RowLayout,
 )
 from gadget_box.core.piece import (
@@ -149,7 +148,6 @@ __all__ = [
     "OutsetFigure",
     "Piece",
     "PlateBlock",
-    "PlateDict",
     "PolyLineFigure",
     "Rc",
     "RectangleFigure",
