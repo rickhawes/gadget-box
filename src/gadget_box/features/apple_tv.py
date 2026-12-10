@@ -30,5 +30,5 @@ class AppleTVHolder(GeneralCornerHolder):
     def __init__(self):
         figure = SvgFigure(AssetPath(self.ASSET))
         opening_adjust = Vec2(-AppleTVDims.RADIUS, -AppleTVDims.RADIUS)
-        style = GeneralCornerHolder.Style(height=8.0)
+        style = GeneralCornerHolder.Style(height=10.0)
         super().__init__(shape=figure, opening=opening_adjust, style=style)

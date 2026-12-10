@@ -55,7 +55,13 @@ class ScrewInsertBlock(CylinderBlock, Enum):
     # see https://www.prusa3d.com/content/wysiwyg/fotky/cnc-k/sizes_chart.png
     # for a list of standard heat-set threaded inserts and their hole dimensions
     #
-    M2_5X4 = (2.0, 5.0)
+    M2X2 = (1.55, 3.0)
+    """M2 x 2mm heat-set insert."""
+    M2X3 = (1.55, 4.0)
+    """M2 x 3mm heat-set insert."""
+    M2_5X3 = (1.8, 4.0)
+    """M2.5 x 4mm heat-set insert."""
+    M2_5X4 = (1.8, 5.0)
     """M2.5 x 4mm heat-set insert."""
     M3X3 = (2.0, 4.0)
     """M3 x 3mm heat-set insert."""
