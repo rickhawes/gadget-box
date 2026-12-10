@@ -68,7 +68,6 @@ class Assembler:
     bounds: Bx | None = None
     """The bounds of all pieces (Assembler coordinates)."""
 
-    # properties
     @property
     def plate_bx(self) -> Bx:
         """The base bx (Assembler coordinates)."""
@@ -130,9 +129,6 @@ class Assembler:
         self.sub_assemblers = []
         self.parent = parent
         self.bounds = None
-
-    # region Create assemblers and sub-assemblers
-    #
 
     @classmethod
     def make(
@@ -218,8 +214,6 @@ class Assembler:
         size = Vec3(section.size.x, section.size.y, self.plate_depth)
         center = Vec3(origin.x, origin.y, self.plate_bx.center.z)
         return self.make_sub(Bx(size, center))
-
-    # #endregion
 
     @dataclass(frozen=True)
     class Place:

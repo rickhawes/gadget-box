@@ -120,8 +120,8 @@ class BoxBlock(ExtrudedBlock):
         `PlateBlock` - If rounding is needed
     """
 
-    def __init__(self, dx: Mm, dy: Mm, dz: Mm) -> None:
-        super().__init__(RectangleFigure(dx, dy), dz)
+    def __init__(self, dx: Mm, dy: Mm, dz: Mm, r: Mm = 0) -> None:
+        super().__init__(RectangleFigure(dx, dy, corners=r), dz)
 
 
 @dataclass

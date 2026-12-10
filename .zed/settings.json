@@ -16,6 +16,13 @@
     }
   },
   "lsp": {
+    "pyrefly": {
+      "settings": {
+        "pyrefly": {
+          "commentFoldingRanges": true
+        }
+      }
+    }
   },
   "languages": {
     "Python": {

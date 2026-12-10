@@ -1,4 +1,4 @@
-"""A basic device enclosure."""
+"""A basic device enclosure with a base and a lid done as a model or features."""
 
 from dataclasses import dataclass
 from typing import Sequence
@@ -10,6 +10,7 @@ from gadget_box.core import (
     Bx,
     CutoutFigure,
     ExtrudedBlock,
+    FeatureDesiredSize,
     FeaturePlate,
     Figure,
     GridLayout,
@@ -30,44 +31,19 @@ from .lid_fastners import LidFastener, NoLidFastener
 class DeviceBoxStyle:
     """The set of parameters for the box."""
 
-    @dataclass(frozen=True)
-    class Base:
-        """Base style"""
-
-        thickness: Mm = 4.0
-        """the base of the box"""
-
-    @dataclass(frozen=True)
-    class Wall:
-        """Wall style parameters."""
-
-        thickness: Mm = 4.0
-        """The thickness of the wall. Divided for the lip."""
-
-    @dataclass(frozen=True)
-    class Lid:
-        """Lid style"""
-
-        thickness: Mm = 4.0
-        """Thickness of the lid"""
-        lip_depth: Mm = 2.0
-        """Depth of the lip of the lid."""
-        lip_gap: Mm = 0.15
-        """Gap in the lip of the lid."""
-
-    base: Base = Base()
-    """Base parameters."""
-    wall: Wall = Wall()
-    """Wall and corner parameters"""
-    lid: Lid = Lid()
-    """Lid and lip parameters."""
+    thickness: Mm = 4.0
+    """the base of the box"""
+    lip_depth: Mm = 2.0
+    """Depth of the lip of the lid."""
+    lip_gap: Mm = 0.15
+    """Gap in the lip of the lid."""
     fastener: LidFastener = NoLidFastener()
     """Magnet parameters for lid and corners."""
 
 
 @dataclass(frozen=True)
 class DeviceBoxPlates:
-    """The set of plates for the device box."""
+    """The set of plates for the device box. One for each side."""
 
     base: FeaturePlate | None = None
     """The base feature plate."""
@@ -84,19 +60,15 @@ class DeviceBoxPlates:
 
     def by_dir(self, axdir: AxDir3) -> FeaturePlate | None:
         """Return the feature plate associated with a direction."""
-        match axdir:
-            case AxDir3.TOP:
-                return self.lid
-            case AxDir3.BOTTOM:
-                return self.base
-            case AxDir3.LEFT:
-                return self.left
-            case AxDir3.RIGHT:
-                return self.right
-            case AxDir3.FRONT:
-                return self.front
-            case AxDir3.BACK:
-                return self.back
+        to_plate = {
+            AxDir3.TOP: self.lid,
+            AxDir3.BOTTOM: self.base,
+            AxDir3.LEFT: self.left,
+            AxDir3.RIGHT: self.right,
+            AxDir3.FRONT: self.front,
+            AxDir3.BACK: self.back,
+        }
+        return to_plate.get(axdir, None)
 
 
 def render_device_box(
@@ -104,99 +76,158 @@ def render_device_box(
     plates: DeviceBoxPlates = DeviceBoxPlates(),
     style: DeviceBoxStyle = DeviceBoxStyle(),
 ) -> tuple[Rendering, Rendering]:
-    """Assemble a basic device box with a base and a lid.
+    """Assemble a basic device box as a base and a lid rendering.
 
-    The walls and corner posts increase the exterior volume of the box.
-
+    The walls and corner posts increase the exterior size of the box. 
+    The box can have no, screw and magnetic fasteners.
+    
     Args:
-        interior_size (Vec3): The interior volume excluding the walls and corner insets
-        plates: The feature plate for each side. Optional.
+        interior_size (Vec3): The interior volume excluding the walls and corners
+        plates (DeviceBoxPlates): The feature plate for each side.
         style (DeviceBoxStyle): All the information about box
+
+    See Also:
+        `DeviceBoxLidFeature` for the lid as a feature
+        `DeviceBoxBaseFeature` for the base as a feature
     """
-    box_asm = _assemble_box(interior_size, plates, style)
-    lid_asm = _assemble_lid(interior_size, plates, style)
+    _, _, outer_outline = _common_figures(interior_size, style)
+
+    # lid
+    lid_base = ExtrudedBlock(outer_outline, style.thickness)
+    lid_asm = Assembler.make_with_block(lid_base)
+    lid_feature = DeviceBoxLidFeature(interior_size, plates.lid, style)
+    lid_feature.render(lid_asm)
+
+    base_block = ExtrudedBlock(outer_outline, style.thickness)
+    box_asm = Assembler.make_with_block(base_block)
+    box_feature = DeviceBoxBaseFeature(interior_size, plates, style)
+    box_feature.render(box_asm)
     return box_asm.render(label="box"), lid_asm.render(label="lid")
 
 
-def _assemble_lid(
-    interior_size: Vec3, plates: DeviceBoxPlates, style: DeviceBoxStyle
-) -> Assembler:
-    """Create an assembler for the lid."""
-    _, _, outer_outline = _common_figures(interior_size, style)
+@dataclass(frozen=True)
+class DeviceBoxLidFeature:
+    """The lid as a feature on a plate.
 
-    base_block = ExtrudedBlock(outer_outline, style.lid.thickness)
-    lip_block = TubeBlock(
-        outer_outline,
-        -(style.wall.thickness / 2 - style.lid.lip_gap),  # sub the lip gap
-        style.lid.lip_depth,
-    )
-    asm = Assembler.make_with_block(base_block)
-    style.fastener.render_lid(asm, _fastener_places(interior_size, style))
-    asm.place_block(lip_block)
-    # add features if present
-    if plates.lid is not None:
-        area = Rc(interior_size.to_2d(), asm.plate_rc.center)
-        plates.lid.render_features(asm, GridLayout(), area)
+    See Also:
+        `render_device_box` for the full model.
+        `DeviceBoxBaseFeature` for the companion base.
+    """
 
-    return asm
+    interior_size: Vec3
+    """The interior size of the box."""
+    plate: FeaturePlate | None = None
+    """The features on the lid."""
+    style: DeviceBoxStyle = DeviceBoxStyle()
+    """The box style."""
 
+    def desired_size(self) -> FeatureDesiredSize:
+        """
+        Return the desired size of plate for rendering..
+        """
+        return FeatureDesiredSize(_outside_size(self.interior_size, self.style))
 
-def _assemble_box(
-    interior_size: Vec3, plates: DeviceBoxPlates, style: DeviceBoxStyle
-) -> Assembler:
-    """Create an assembler for the base with a lip for the lid"""
-
-    def add_base_features(base_asm: Assembler) -> None:
-        if plates.base is not None:
-            area = Rc(interior_size.to_2d(), base_asm.plate_rc.center)
-            plates.base.render_features(base_asm, GridLayout(), area)
-
-    # add walls
-    def add_walls(base_asm: Assembler) -> None:
-        wall_base_block = ExtrudedBlock(
-            CutoutFigure(outer_outline, inner_outline),
-            interior_size.z - style.Lid.lip_depth,
+    def render(self, asm: Assembler) -> None:
+        """
+        Render the feature into the passed in Assembler.
+        """
+        _, _, outer_outline = _common_figures(self.interior_size, self.style)
+        lip_block = TubeBlock(
+            outer_outline,
+            -(self.style.thickness / 2 - self.style.lip_gap),  # sub the lip gap
+            self.style.lip_depth,
         )
-        lip_asm = base_asm.stack_block(wall_base_block)
-        # add lip
-        wall_lip_block = ExtrudedBlock(
-            CutoutFigure(lip_outline, inner_outline), style.Lid.lip_depth
+        places = _fastener_places(self.interior_size, self.style)
+        self.style.fastener.render_lid(asm, places)
+        asm.place_block(lip_block)
+        # add features if present
+        if self.plate is not None:
+            area = Rc(self.interior_size.to_2d(), asm.plate_rc.center)
+            self.plate.render_features(asm, GridLayout(), area)
+
+
+@dataclass(frozen=True)
+class DeviceBoxBaseFeature:
+    """The base as a feature on a plate.
+
+    See Also:
+        `render_device_box` for the full model.
+        `DeviceBoxLidFeature` for the companion lid.
+    """
+
+    interior_size: Vec3
+    """The interior size of the box."""
+    plates: DeviceBoxPlates = DeviceBoxPlates()
+    """The features on the lid."""
+    style: DeviceBoxStyle = DeviceBoxStyle()
+    """The box style."""
+
+    def desired_size(self) -> FeatureDesiredSize:
+        """
+        Return the desired size of plate for rendering..
+        """
+        return FeatureDesiredSize(_outside_size(self.interior_size, self.style))
+
+    def render(self, asm: Assembler) -> None:
+        """
+        Render the feature into the passed in Assembler.
+        """
+
+        def add_base_features(base_asm: Assembler) -> None:
+            if self.plates.base is not None:
+                area = Rc(self.interior_size.to_2d(), base_asm.plate_rc.center)
+                self.plates.base.render_features(base_asm, GridLayout(), area)
+
+        def add_walls(base_asm: Assembler) -> None:
+            wall_base_figure = CutoutFigure(outer_outline, inner_outline)
+            wall_dz = self.interior_size.z - self.style.lip_depth
+            wall_base_block = ExtrudedBlock(wall_base_figure, wall_dz)
+            lip_asm = base_asm.stack_block(wall_base_block)
+            # add lip
+            lip_figure = CutoutFigure(lip_outline, inner_outline)
+            lip_block = ExtrudedBlock(lip_figure, self.style.lip_depth)
+            top_asm = lip_asm.stack_block(lip_block)
+            # add fasteners
+            places = _fastener_places(self.interior_size, self.style)
+            self.style.fastener.render_base(top_asm, places)
+
+        # add wall features or holes
+        def add_wall_features(base_asm: Assembler) -> None:
+            cx = cy = self.style.fastener.layout_radius * 2
+            dz = self.interior_size.z
+            base_size = _outside_size(self.interior_size, self.style).to_vec3(
+                self.interior_size.z
+            )
+            walls_bx = Bx(base_size.x, base_size.y, dz, 0, 0, dz / 2)
+            for wall_dir in [AxDir3.LEFT, AxDir3.RIGHT, AxDir3.FRONT, AxDir3.BACK]:
+                if (plate := self.plates.by_dir(wall_dir)) is not None:
+                    wall_bx = walls_bx.side_bx(wall_dir, depth=self.style.thickness)
+                    inset_wall_bx = _resize_bx_along_axis(
+                        wall_bx,
+                        Vec3(-2 * cx, -2 * cy, 0),
+                        wall_dir.to_ax3(),
+                    )
+                    wall_asm = base_asm.make_sub(inset_wall_bx, wall_dir.to_opposite())
+                    plate.render_features(wall_asm, GridLayout())
+
+        inner_outline, lip_outline, outer_outline = _common_figures(
+            self.interior_size, self.style
         )
-        top_asm = lip_asm.stack_block(wall_lip_block)
-        # add fasteners
-        style.fastener.render_base(top_asm, _fastener_places(interior_size, style))
+        add_base_features(asm)
+        add_walls(asm)
+        add_wall_features(asm)
 
-    # add wall features or holes
-    def add_wall_features(base_asm: Assembler) -> None:
-        cx = cy = style.fastener.layout_radius * 2
-        dz = interior_size.z
-        base_size = base_asm.plate_bx.size
-        walls_bx = Bx(base_size.x, base_size.y, dz, 0, 0, dz / 2)
-        for wall_dir in [AxDir3.LEFT, AxDir3.RIGHT, AxDir3.FRONT, AxDir3.BACK]:
-            if (plate := plates.by_dir(wall_dir)) is not None:
-                wall_bx = walls_bx.side_bx(wall_dir, depth=style.wall.thickness)
-                inset_wall_bx = _resize_bx_along_axis(
-                    wall_bx,
-                    Vec3(-2 * cx, -2 * cy, 0),
-                    wall_dir.to_ax3(),
-                )
-                wall_asm = base_asm.make_sub(inset_wall_bx, wall_dir.to_opposite())
-                plate.render_features(wall_asm, GridLayout())
 
-    inner_outline, lip_outline, outer_outline = _common_figures(interior_size, style)
-    base_asm = Assembler.make_with_block(
-        ExtrudedBlock(outer_outline, style.base.thickness)
-    )
-    add_base_features(base_asm)
-    add_walls(base_asm)
-    add_wall_features(base_asm)
-
-    return base_asm
+def _outside_size(interior_size: Vec3, style: DeviceBoxStyle) -> Vec2:
+    """The outside plate size."""
+    wt = style.thickness
+    cx = cy = style.fastener.layout_radius * 2
+    return interior_size.to_2d() + 2 * Vec2(cx, cy) + 2 * Vec2(wt, wt)
 
 
 def _common_figures(size: Vec3, style: DeviceBoxStyle) -> tuple[Figure, Figure, Figure]:
     """Create the inner, lip, and outer outline figures."""
-    wt = style.wall.thickness
+    wt = style.thickness
     cx = cy = style.fastener.layout_radius * 2
 
     inner_r = style.fastener.layout_radius

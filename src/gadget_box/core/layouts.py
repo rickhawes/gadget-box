@@ -127,13 +127,18 @@ class FeaturePlate:
     layout: FeatureLayout | None = None
 
     def render_features(
-        self, asm: Assembler, default_layout: FeatureLayout, area: Rc | None = None
+        self,
+        asm: Assembler,
+        default_layout: FeatureLayout | None = None,
+        area: Rc | None = None,
     ) -> None:
         """Render the features with the plates features."""
         outset_area = (area if area is not None else asm.plate_rc).resize(
             self.outset if self.outset is not None else Vec2(0, 0)
         )
         layout = self.layout if self.layout is not None else default_layout
+        if layout is None:
+            raise ValueError("layout must be defined.")
         layout.render_features(self.features, asm, outset_area)
 
 
