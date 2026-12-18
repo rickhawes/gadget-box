@@ -246,6 +246,11 @@ class Vec2:
         )
 
 
+def make_polyline(pts: Sequence[Sequence[Mm]]) -> Sequence[Vec2]:
+    """Convert a sequence of measures into sequence of Vec2."""
+    return [Vec2(p[0], p[1]) for p in pts]
+
+
 @dataclass(frozen=True, init=False)
 class Rc:
     """

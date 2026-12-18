@@ -73,6 +73,7 @@ from gadget_box.core import (
     XRayShow,
     feature_xray,
     fill_with_pattern,
+    make_polyline,
     show_multiple,
 )
 from gadget_box.features import (
@@ -131,6 +132,7 @@ from gadget_box.models import (
     rack_units_to_mm,
     render_basic_plate,
     render_device_box,
+    render_figure_plate,
     render_rack_faceplate,
     render_rack_shelf,
 )
@@ -258,9 +260,11 @@ __all__ = [
     "feature_xray",
     "fill_with_pattern",
     "layout_rack_screw_holes",
+    "make_polyline",
     "rack_units_to_mm",
     "render_basic_plate",
     "render_device_box",
+    "render_figure_plate",
     "render_rack_faceplate",
     "render_rack_shelf",
     "show_multiple",

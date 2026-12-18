@@ -342,25 +342,35 @@ class TriangleFigure:
 
 
 class PolyLineFigure:
-    """A figure defined by a polyline."""
+    """A figure defined by a closed polyline."""
 
     pts: Sequence[Vec2]
-    _size: Vec2
+    """The points of the polyline. """
+    radius: Mm = 0
+    """The rounding filets of the polyline. Defaults to none."""
+    _bounds: Rc
+    """The bounds of the figure."""
 
-    def __init__(self, pts: Sequence[Vec2]) -> None:
+    def __init__(self, pts: Sequence[Vec2], radius: Mm = 0) -> None:
         self.pts = pts
-        self._size = Vec2.to_bound(pts).size
+        self.radius = radius
+        self._bounds = Vec2.to_bound(pts)
 
     @property
     def size(self) -> Vec2:
         """Dimensions of the figure."""
-        return self._size
+        return self._bounds.size
 
     def sketch(self) -> bd.Sketch:
         """Render the figure."""
         pts = [pt.to_vector() for pt in self.pts]
-        sk = bd.make_face(bd.Polyline(pts, close=True))
-        return sk
+        if self.radius > 0:
+            poly = bd.FilletPolyline(pts, radius=self.radius, close=True)
+        else:
+            poly = bd.Polyline(pts, close=True)
+        return bd.Location(
+            (-self._bounds.center.x, -self._bounds.center.y)
+        ) * bd.make_face(poly)
 
 
 class SvgFigure:

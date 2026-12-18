@@ -8,15 +8,15 @@ from gadget_box.core import CounterSinkBlock, CylinderBlock
 class ScrewHoleDiameters(float, Enum):
     """Standard screw hole diameters with a gap"""
 
-    M2 = 2.1
+    M2 = 2.2
     """Hole for a M2 screw."""
-    M3 = 3.1
+    M3 = 3.2
     """Hole for a M3 screw."""
-    M4 = 4.1
+    M4 = 4.2
     """Hole for a M4 screw."""
-    M5 = 5.1
+    M5 = 5.2
     """Hole for a M5 screw."""
-    M6 = 6.1
+    M6 = 6.2
     """Hole for a M6 screw."""
 
 

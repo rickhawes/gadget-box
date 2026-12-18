@@ -12,10 +12,10 @@ from .fasteners import ScrewInsertBlock
 class StandStyle:
     """Style for a stand"""
 
-    insert: CylinderBlock
-    """The screw insert for the stand."""
-    rise: Mm = 1.5
-    """The amount to add to height of the stand beyond the inset."""
+    hole: CylinderBlock
+    """The hole for the screw or the screw insert."""
+    extra: Mm = 1.5
+    """The amount to add to height of the hole."""
     radius_ratio: Mm = 1.9
     """The ratio of the insert bore hole to the stand ratio."""
 
@@ -42,20 +42,20 @@ class PlacedStands:
 
     def desired_size(self) -> FeatureDesiredSize:
         """Desired size includes size of the pattern the hole diameter."""
-        stand_diameter = 2 * self.style.insert.radius * self.style.radius_ratio
+        stand_diameter = 2 * self.style.hole.radius * self.style.radius_ratio
         size = self._pattern_size + Vec2(stand_diameter, stand_diameter)
         return FeatureDesiredSize(min_size=size)
 
     def render(self, asm: Assembler) -> None:
         """Render the holes in the assembler."""
-        stand_r = self.style.insert.radius * self.style.radius_ratio
-        stand_height = self.style.insert.height + self.style.rise
+        stand_r = self.style.hole.radius * self.style.radius_ratio
+        stand_height = self.style.hole.height + self.style.extra
         stand_places = [Assembler.Place(offset=l) for l in self._pattern]
         stand = CylinderBlock(stand_r, stand_height)
         asm.place_block(stand, stand_places)
         bx = asm.place_bx(asm.plate_rc.to_bx(dz=stand_height).size)
         insert_asm = asm.make_sub(bx, cutout_mode=True)
-        insert_asm.place_block(self.style.insert, stand_places)
+        insert_asm.place_block(self.style.hole, stand_places)
 
 
 class FourStands(PlacedStands):

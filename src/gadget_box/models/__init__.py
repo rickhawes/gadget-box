@@ -1,9 +1,5 @@
 # pylint: disable=missing-module-docstring, duplicate-code
 # <AUTOGEN_INIT>
-from gadget_box.models.basic_plate import (
-    PlateStyle,
-    render_basic_plate,
-)
 from gadget_box.models.device_box import (
     DeviceBoxBaseFeature,
     DeviceBoxLidFeature,
@@ -18,6 +14,11 @@ from gadget_box.models.lid_fastners import (
     NoLidFastener,
     ScrewLidFastner,
     ScrewLidFastners,
+)
+from gadget_box.models.plates import (
+    PlateStyle,
+    render_basic_plate,
+    render_figure_plate,
 )
 from gadget_box.models.rack_dims import (
     RackDims,
@@ -64,6 +65,7 @@ __all__ = [
     "rack_units_to_mm",
     "render_basic_plate",
     "render_device_box",
+    "render_figure_plate",
     "render_rack_faceplate",
     "render_rack_shelf",
 ]

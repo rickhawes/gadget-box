@@ -68,6 +68,7 @@ from gadget_box.core.geometry import (
     Rc,
     Vec2,
     Vec3,
+    make_polyline,
 )
 from gadget_box.core.layouts import (
     FeatureLayout,
@@ -175,6 +176,7 @@ __all__ = [
     "XRayShow",
     "feature_xray",
     "fill_with_pattern",
+    "make_polyline",
     "show_multiple",
 ]
 # </AUTOGEN_INIT>

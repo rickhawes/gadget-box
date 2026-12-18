@@ -78,9 +78,9 @@ def render_device_box(
 ) -> tuple[Rendering, Rendering]:
     """Assemble a basic device box as a base and a lid rendering.
 
-    The walls and corner posts increase the exterior size of the box. 
+    The walls and corner posts increase the exterior size of the box.
     The box can have no, screw and magnetic fasteners.
-    
+
     Args:
         interior_size (Vec3): The interior volume excluding the walls and corners
         plates (DeviceBoxPlates): The feature plate for each side.
