@@ -104,6 +104,6 @@ def render_rack_faceplate(
 
     # features
     if plate is not None:
-        plate.render_features(asm, RowLayout())
+        plate.render_features(asm, RowLayout(), feature_area)
 
     return asm.render(label="faceplate")

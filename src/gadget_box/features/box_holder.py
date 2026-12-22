@@ -43,7 +43,7 @@ class BoxHolder:
     @dataclass(frozen=True)
     class Style:
         """
-        Represents the style of a wall holder, including cutout presence
+        Represents the style of a box holder, including cutout presence
         and lip dimensions.
         """
 

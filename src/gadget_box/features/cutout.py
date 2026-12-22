@@ -105,7 +105,7 @@ class RectangleCutout(Cutout):
     """
 
     def __init__(
-        self, width: Mm, height: Mm, style: CutoutStyle = CutoutStyle()
+        self, width: Mm, height: Mm, rounding=0, style: CutoutStyle = CutoutStyle()
     ) -> None:
         """
         Args:
@@ -113,7 +113,7 @@ class RectangleCutout(Cutout):
             height: The height of the rectangle
             style: The extras to go along the with the cutout.
         """
-        super().__init__(RectangleFigure(width, height), style)
+        super().__init__(RectangleFigure(width, height, rounding), style)
 
 
 class SlotCutout(Cutout):

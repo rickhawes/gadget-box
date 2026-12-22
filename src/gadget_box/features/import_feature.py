@@ -6,6 +6,7 @@ from gadget_box.core import (
     FeatureDesiredSize,
     ImportBlock,
     ResourcePath,
+    Vec3
 )
 
 
@@ -29,7 +30,7 @@ class ImportFeature:
         Args:
             resource (ResourcePath): The name of the asset or file to import.
             cutout (bool, optional): Whether to cut out the part
-                from the enclosing model or place on top of it. Defaults to True.
+                from the enclosing plate or place on top of it. Defaults to True.
         """
         self.cutout = cutout
         self.block = ImportBlock(resource)
@@ -48,7 +49,8 @@ class ImportFeature:
             )
             cutout_asm.place_block(box)
             # Add the import block in the cutout (explicitly override the cut mode)
-            cutout_asm.place_block(self.block, cut=False)
+            place = Assembler.Place(offset=Vec3(0, 0, -cutout_asm.plate_depth))
+            cutout_asm.place_block(self.block, [place], cut=False)
         else:
-            # Add the imported block on the plate
+            # Add the imported block to the top of the plate
             asm.place_block(self.block)
