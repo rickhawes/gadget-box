@@ -48,14 +48,13 @@ class XSpacer(Spacer):
     """A spacer that expands horizontally."""
 
     def __init__(self, width: Mm = 0):
-        super().__init__(width=width, more_x=True)
-
+        super().__init__(width=width, more_x=(width == 0))
 
 class YSpacer(Spacer):
     """A spacer that expands vertically."""
 
-    def __init__(self, height: Mm = 0):
-        super().__init__(height, more_y=True)
+    def __init__(self, height: Mm = 0, more_y=True):
+        super().__init__(height, more_y=(height == 0))
 
 
 @dataclass

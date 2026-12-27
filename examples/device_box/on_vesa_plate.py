@@ -26,32 +26,30 @@ vesa = gb.FourStands(100, 100, vesa_style)
 
 # Power supply device_box
 box_plates = gb.DeviceBoxPlates(
-    base=gb.FeaturePlate([[ps_stand]]),
-    back=gb.FeaturePlate([[power_plug]]),
-    front=gb.FeaturePlate([[output_cutout]]),
+    base=gb.FeaturePlate([[ps_stand]], layout=gb.RowLayout(place=gb.Dir2.X_PLUS)),
+    back=gb.FeaturePlate([[vents]]),
+    front=gb.FeaturePlate([[vents]]),
     right=gb.FeaturePlate([[vents]]),
-    left=gb.FeaturePlate([[vents]]),
+    left=gb.FeaturePlate([[power_plug, gb.XSpacer(10), output_cutout]]),
 )
-device_box_size = gb.Vec3(45, 98, 35)
+device_box_size = gb.Vec3(45, 90, 35)
 device_box_style = gb.DeviceBoxStyle(fastener=gb.ScrewLidFastners.M3X5_7)
 device_box = gb.DeviceBoxBaseFeature(device_box_size, box_plates, device_box_style)
 
 # the plate
 plate_features = gb.FeaturePlate(
     [[tv_holder, gb.XSpacer(), device_box], [gb.YSpacer()], [vesa]],
-    layout=gb.RowLayout(),
+    layout=gb.RowLayout(place=gb.Dir2.X_PLUS)
 )
 plate_style = gb.PlateStyle(radius=9)
 plate_outline = gb.make_polyline(
     [
-        [-90, 125],
-        [90, 125],
-        [90, -1],
-        [54, -1],
-        [54, -125],
-        [-54, -125],
-        [-54, -1],
-        [-90, -1],
+        [-110, 125],
+        [110, 125],
+        [110, -125],
+        [2, -125],
+        [2, -4],
+        [-110, -4],
     ]
 )
 plate = gb.render_figure_plate(
